@@ -1,0 +1,970 @@
+/*
+ * The example's own look — the site's part: the page, the cards, the tray,
+ * the table. Shared by the static example and the React one, so both look
+ * the same. A site's colours are the variables here at the top.
+ */
+
+:root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --fg: #2f2f2f;
+    --muted: #6b6b6b;
+    --line: rgba(20, 33, 61, 0.14);
+    --line-strong: rgba(20, 33, 61, 0.4);
+    --brand: #14213d;
+    --brand-ink: #ffffff;
+    --accent: #8f7440;
+    --differs: #eef1f6;
+    --differs-label: #e5e9f0;
+    --shadow: 0 10px 32px rgba(20, 40, 40, 0.16);
+    --edge: rgba(20, 33, 61, 0.28);
+    color-scheme: light;
+}
+:root[data-scheme="dark"] {
+    --bg: #11141b;
+    --surface: #1a1e28;
+    --fg: #e9ebf0;
+    --muted: #9aa1b0;
+    --line: rgba(170, 185, 220, 0.16);
+    --line-strong: rgba(170, 185, 220, 0.4);
+    --brand: #c9d4ec;
+    --brand-ink: #11182a;
+    --accent: #c9b27c;
+    --differs: #212736;
+    --differs-label: #2a3144;
+    --shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
+    --edge: rgba(0, 0, 0, 0.7);
+    color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p,
+ul {
+    margin: 0;
+    padding: 0;
+}
+ul {
+    list-style: none;
+}
+body {
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--bg);
+    -webkit-text-size-adjust: 100%;
+}
+button,
+select,
+input {
+    font: inherit;
+    color: inherit;
+    -webkit-tap-highlight-color: transparent;
+}
+button {
+    cursor: pointer;
+}
+/* No ring when pressed; the keyboard's focus keeps one. */
+:focus:not(:focus-visible),
+select:focus {
+    outline: none;
+}
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+svg {
+    display: block;
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+/* A picture's box: the ratio is the box's, the picture fills it. White in
+   the dark too: the pictures' own ground. */
+.pg-imageGroup {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    aspect-ratio: 1;
+    background: #ffffff;
+}
+.pg-imageGroup img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* ---------- The page's head ---------- */
+.intro,
+.shop,
+.comparison {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding-inline: 1rem;
+}
+.intro {
+    padding-block: 2.5rem 1rem;
+    display: grid;
+    gap: 1rem;
+}
+h1 {
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+.intro > p {
+    max-width: 44rem;
+    color: var(--muted);
+}
+.links {
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+.links a {
+    color: var(--brand);
+}
+.scheme {
+    display: inline-flex;
+    width: fit-content;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+.scheme button,
+.setting button {
+    padding: 0.35rem 0.8rem;
+    border: 0;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    color: var(--muted);
+    background: none;
+}
+.scheme button[aria-pressed="true"],
+.setting button[aria-pressed="true"] {
+    color: var(--bg);
+    background: var(--fg);
+}
+.setting {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+.setting span {
+    margin-right: 0.25rem;
+}
+.comparison-head .setting {
+    margin-block: 0.875rem 0;
+}
+
+/* ---------- Buttons ---------- */
+.button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-decoration: none;
+    color: var(--brand-ink);
+    background: var(--brand);
+}
+.button[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: default;
+}
+.quiet {
+    min-height: 2.5rem;
+    padding: 0 0.5rem;
+    border: 0;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    background: none;
+}
+
+/* ---------- The cards ---------- */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 0.75rem;
+    padding-bottom: 18rem;
+}
+.card {
+    scroll-margin-top: 1rem;
+}
+.card-photo,
+.head-photo {
+    position: relative;
+    margin-bottom: 0.75rem;
+}
+.card-photo {
+    border: 1px solid var(--line);
+}
+/* The picture in the middle of its column, the × at the column's end. */
+.head-photo {
+    width: 100%;
+}
+.head-photo .pg-imageGroup {
+    max-width: 14rem;
+    margin-inline: auto;
+}
+.card h2 {
+    font-size: 1rem;
+    font-weight: 500;
+}
+.card h2 a,
+.head-name {
+    color: inherit;
+    text-decoration: none;
+}
+.brand {
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+.code {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--muted);
+}
+.price {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+/* Choose: the arrows; chosen, a tick. */
+.pick {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--brand);
+    background: var(--surface);
+    transition:
+        color 0.2s,
+        background-color 0.2s,
+        border-color 0.2s;
+}
+/* Small for the eye, 2.75rem for the finger. */
+.pick::after {
+    content: "";
+    position: absolute;
+    inset: calc(-0.25rem - 1px);
+    border-radius: 50%;
+}
+.pick svg {
+    grid-area: 1 / 1;
+    width: 1rem;
+    height: 1rem;
+    stroke-width: 1.4;
+}
+.pick[aria-pressed="true"] {
+    border-color: var(--brand);
+    color: var(--brand-ink);
+    background: var(--brand);
+}
+.pick[aria-pressed="true"] svg:first-child,
+.pick:not([aria-pressed="true"]) svg:last-child {
+    visibility: hidden;
+}
+/* Full: those not chosen step back. */
+[data-pg-comparer-full] .pick:not([aria-pressed="true"]) {
+    opacity: 0.55;
+}
+
+/* ---------- The tray ---------- */
+.tray {
+    position: fixed;
+    z-index: 20;
+    inset: auto 0 0;
+}
+.tray-body {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem 1rem;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    animation: tray-in 0.25s ease-out;
+}
+@keyframes tray-in {
+    from {
+        transform: translateY(1rem);
+        opacity: 0;
+    }
+}
+.tray-head {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+.tray-head p {
+    margin-right: auto;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+.tray-head b,
+.tray-pill b {
+    padding: 0.15rem 0.5rem;
+    font-size: 0.75rem;
+    color: #2f2a18;
+    background: #dcc98f;
+}
+.tray-head b {
+    margin-left: 0.35rem;
+}
+.tray-down {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-right: -0.65rem;
+    padding: 0;
+    border: 0;
+    color: var(--muted);
+    background: none;
+}
+/* One row, swiped when it is longer: six fit, and sixty. */
+.slots {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 4.5rem;
+    gap: 0.625rem;
+    /* Room for the buttons at the corners, which would be cut. */
+    margin: -0.5rem -0.5rem 0 0;
+    padding: 0.5rem 0.5rem 0 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+.slots > * {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+.slot {
+    position: relative;
+    aspect-ratio: 1;
+    border: 1px solid var(--line);
+}
+.slot .pg-imageGroup {
+    height: 100%;
+    aspect-ratio: auto;
+}
+.slot-empty {
+    display: grid;
+    place-items: center;
+    border: 1px dashed var(--line-strong);
+    color: var(--muted);
+}
+.slot-out {
+    position: absolute;
+    top: -0.5rem;
+    right: -0.5rem;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--fg);
+    background: var(--surface);
+}
+.slot-out svg {
+    width: 0.8rem;
+    height: 0.8rem;
+}
+/* Small: one button at the corner. */
+.tray-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    margin: 0 1rem 1rem;
+    padding: 0 0.75rem 0 1rem;
+    border: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--brand-ink);
+    background: var(--brand);
+    box-shadow: var(--shadow);
+}
+.notice {
+    position: fixed;
+    z-index: 30;
+    top: 1rem;
+    left: 50%;
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+    color: var(--bg);
+    background: var(--fg);
+    transform: translateX(-50%);
+}
+
+/* ---------- The comparison ---------- */
+/* A phone: as wide as the screen; --page is the room at its sides. The table
+   has it inside, so that what is swiped runs to the screen's edge. From
+   48rem, in the middle of the page like the rest. */
+.comparison {
+    --page: 1rem;
+    --pg-comparer-label: 12rem;
+    /* With a cell's own 0.75rem: the text in line with the page's. */
+    --pg-comparer-side: 0.25rem;
+    padding: 2rem 0 5rem;
+}
+.comparison > :not(.table) {
+    margin-inline: var(--page);
+}
+.comparison-head {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+.comparison-head h1 {
+    margin-block: 0.5rem 0.35rem;
+}
+.comparison-head p {
+    color: var(--muted);
+}
+.tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding-block: 0.75rem;
+    border-block: 1px solid var(--line);
+}
+.check {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.5rem;
+    font-size: 0.9375rem;
+    cursor: pointer;
+}
+.check input {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    accent-color: var(--brand);
+}
+.differences {
+    margin-right: auto;
+    font-size: 0.8125rem;
+    color: var(--muted);
+}
+/* The select's own arrow is the browser's, at its edge: ours instead, the
+   same room on its right as the text has on its left. */
+.select {
+    position: relative;
+    display: block;
+}
+.select select {
+    width: 100%;
+    height: 2.5rem;
+    padding: 0 2rem 0 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    appearance: none;
+    background: var(--surface);
+    cursor: pointer;
+}
+.select select:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.select::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 0.75rem;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 1.5px solid var(--muted);
+    border-bottom: 1.5px solid var(--muted);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+}
+.select-add {
+    flex: 1 1 9rem;
+}
+
+.table {
+    position: relative;
+}
+[data-pg-comparer-scroll] {
+    border-bottom: 1px solid var(--line);
+}
+[data-pg-comparer-table] {
+    font-size: 0.875rem;
+}
+[data-pg-comparer-table] :is(th, td) {
+    padding: 0.7rem 0.75rem;
+    font-weight: 400;
+    text-align: left;
+}
+/* A column's head: the price and the cart button in line across, however
+   long the names. */
+[data-pg-comparer-table] thead th {
+    display: flex;
+    flex-direction: column;
+    padding-block: 1.25rem 1rem;
+}
+thead .price {
+    margin-top: auto;
+    padding-top: 0.5rem;
+}
+thead .button {
+    margin-top: 0.75rem;
+    padding-inline: 0.5rem;
+}
+.head-photo .slot-out {
+    top: 0.4rem;
+    right: 0.4rem;
+}
+.head-name {
+    display: block;
+    font-size: 1rem;
+    font-weight: 500;
+}
+thead .select {
+    margin-bottom: 0.75rem;
+}
+[data-pg-comparer-table] tbody tr {
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+}
+/* The label: from 48rem in a column of its own, on a phone over each value
+   (::before). */
+[data-pg-comparer-table] tbody th,
+[data-pg-comparer-label]::before {
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+[data-pg-comparer-label]::before {
+    margin-bottom: 0.15rem;
+}
+[data-pg-comparer-table] .section th {
+    padding-block: 1.75rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--brand);
+}
+[data-pg-comparer-table] [data-pg-comparer-differs] {
+    background: var(--differs);
+}
+[data-pg-comparer-differs] td {
+    font-weight: 600;
+}
+/* Not by the ground's colour alone: the label is darker, with a square. */
+[data-pg-comparer-table] [data-pg-comparer-differs] th,
+[data-pg-comparer-differs] [data-pg-comparer-label]::before {
+    font-weight: 600;
+    color: var(--fg);
+}
+[data-pg-comparer-differs] [data-pg-comparer-label]::before {
+    padding-left: 0.7rem;
+    background: linear-gradient(currentColor, currentColor) 0 50% / 0.3rem 0.3rem no-repeat;
+}
+[data-pg-comparer-differs] th::before {
+    content: "";
+    display: inline-block;
+    width: 0.3rem;
+    height: 0.3rem;
+    margin-right: 0.4rem;
+    vertical-align: 0.1em;
+    background: currentColor;
+}
+
+/* The arrows: beside the heads, in the middle from the select to the cart
+   button. On a phone in line with the text, not over it: no lower than the
+   picture's foot. */
+.arrow {
+    position: absolute;
+    z-index: 2;
+    top: min(var(--pg-comparer-head) / 2 + 0.125rem, 3.75rem + min(14rem, 50vw - 1.75rem));
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--brand-ink);
+    background: var(--brand);
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+.arrow svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    stroke-width: 2;
+}
+.arrow-prev {
+    left: var(--page);
+}
+.arrow-next {
+    right: var(--page);
+}
+/* For the eye, not the ruler: each sits a hair towards where it points. */
+.arrow-prev svg {
+    translate: calc(1px - 0.1rem) 0;
+}
+.arrow-next svg {
+    translate: calc(0.1rem - 1px) 0;
+}
+/* Nothing more that way. */
+.arrow[aria-disabled="true"] {
+    opacity: 0;
+    pointer-events: none;
+}
+/* In the names on top, on a phone: at the strip's two ends, as high as it;
+   the names make room, and go under them as they are swiped: the strip's
+   own ground, a shadow on the inner side. */
+.on-top .arrow {
+    top: 0;
+    translate: none;
+    width: 1.375rem;
+    height: 100%;
+    border-radius: 0;
+    color: var(--brand);
+    background: var(--surface);
+}
+.on-top .arrow-prev {
+    left: 0;
+    box-shadow: 0.3rem 0 0.5rem -0.2rem var(--edge);
+}
+.on-top .arrow-next {
+    right: 0;
+    box-shadow: -0.3rem 0 0.5rem -0.2rem var(--edge);
+}
+.on-top [data-pg-comparer-swipes] .top-item {
+    gap: 0.3rem;
+    padding-inline: 1.375rem;
+}
+
+/* What the first column is: where there is one, from 48rem. */
+.features {
+    display: none;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* The names on top. */
+.on-top {
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: 0 6px 16px rgba(20, 40, 40, 0.08);
+}
+.top-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem;
+}
+/* The watch itself, its picture's sides left out: the name needs the room. */
+.top-item .pg-imageGroup {
+    flex: none;
+    width: 1.75rem;
+    height: 2.75rem;
+    aspect-ratio: auto;
+}
+.top-item .pg-imageGroup img {
+    object-fit: cover;
+}
+.top-cart {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2rem;
+    height: 2.25rem;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: var(--brand);
+    color: var(--brand-ink);
+    cursor: pointer;
+}
+.top-cart svg {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+.top-name {
+    display: grid;
+    min-width: 0;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+}
+.top-name b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+}
+.top-name .code {
+    display: none;
+    font-size: 0.75rem;
+}
+.top-price {
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.empty {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    padding-block: 5rem;
+    text-align: center;
+    color: var(--muted);
+}
+.empty .button {
+    width: auto;
+    padding-inline: 1.75rem;
+}
+
+/* ---------- From 48rem ---------- */
+@media (min-width: 48rem) {
+    .intro,
+    .shop,
+    .comparison {
+        padding-inline: 2rem;
+    }
+    /* The side is now the labels' own room, from the rows' edge. */
+    .comparison {
+        --page: 0px;
+        --pg-comparer-side: 1rem;
+        --pg-comparer-label: 11rem;
+        /* "Features", as high as the cart button beside it and its room. */
+        --features: 4.75rem;
+    }
+    /* The line under the tools is the columns' own here: above the empty
+       corner there is none. */
+    .tools:has(~ .table > [data-pg-comparer-scroll]:not([hidden])) {
+        border-bottom-color: transparent;
+    }
+    .table:has(> [data-pg-comparer-scroll]:not([hidden]))::after {
+        top: -1px;
+        border-top: 1px solid var(--line);
+    }
+    .arrow {
+        top: calc(var(--pg-comparer-head) / 2 + 0.125rem);
+    }
+    /* In the middle of the two lines: half in, half out. Smaller in the strip,
+       where a picture and a cart button are beside them. */
+    .arrow,
+    .on-top .arrow {
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 50%;
+    }
+    .on-top .arrow {
+        top: 50%;
+        width: 1.75rem;
+        height: 1.75rem;
+        color: var(--brand-ink);
+        background: var(--brand);
+    }
+    .arrow-prev,
+    .on-top .arrow-prev {
+        left: calc(var(--pg-comparer-side) + var(--pg-comparer-label) + 0.5px);
+        translate: -50% -50%;
+        box-shadow: none;
+    }
+    .arrow-next,
+    .on-top .arrow-next {
+        right: 0.5px;
+        translate: 50% -50%;
+        box-shadow: none;
+    }
+    /* Lines from the pictures to the last row, and in the names on top: after
+       the labels, and at the table's two edges. Under the arrows. */
+    .table::after,
+    .on-top::before {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        inset-block: 0;
+        left: calc(var(--pg-comparer-side) + var(--pg-comparer-label));
+        right: 0;
+        border-inline: 1px solid var(--line);
+        pointer-events: none;
+    }
+    .table::before,
+    .on-top::after {
+        content: "";
+        position: absolute;
+        z-index: 2;
+        inset-block: 0;
+        left: 0;
+        border-left: 1px solid var(--line);
+        pointer-events: none;
+    }
+    /* The left one begins at "Features": the corner above it is open. */
+    .table::before {
+        top: max(0px, var(--pg-comparer-head, 100% + var(--features)) - var(--features));
+    }
+    .on-top {
+        border-top: 1px solid var(--line);
+    }
+    .cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2.5rem 1.5rem;
+    }
+    .tray {
+        inset: auto auto 1.5rem 1.5rem;
+    }
+    .tray-body {
+        width: 24rem;
+        padding: 1.25rem;
+        border: 1px solid var(--line);
+    }
+    .tray-pill {
+        margin: 0;
+    }
+    .comparison-head {
+        grid-template-columns: 1fr auto;
+        align-items: end;
+    }
+    .select-add {
+        flex: 0 0 12rem;
+    }
+    /* The label in a column of its own, over what is swiped under it. */
+    [data-pg-comparer-table] tbody th {
+        background: inherit;
+    }
+    [data-pg-comparer-table] [data-pg-comparer-differs] th {
+        background: var(--differs-label);
+    }
+    [data-pg-comparer-table] thead td:first-child {
+        display: flex;
+        align-items: end;
+        padding: 0;
+        background: var(--bg);
+    }
+    .features {
+        display: block;
+    }
+    thead .features {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        height: var(--features);
+        /* The two pixels its cell is past the edge, and the labels' side. */
+        padding-left: calc(var(--pg-comparer-side) + 2px);
+        border-top: 1px solid var(--line);
+    }
+    .on-top .features {
+        position: absolute;
+        top: 50%;
+        left: var(--pg-comparer-side);
+        translate: 0 -50%;
+    }
+    /* A little more than the side: the next one doesn't show at the edge. */
+    [data-pg-comparer-table] :is(th, td) {
+        padding-inline: 1.125rem;
+    }
+    .top-item,
+    .on-top [data-pg-comparer-swipes] .top-item {
+        gap: 0.6rem;
+        padding-inline: 1.125rem;
+    }
+    .top-item .pg-imageGroup {
+        width: 2rem;
+        height: 3.25rem;
+    }
+    .top-name .code {
+        display: block;
+    }
+    .top-price {
+        font-size: 0.8125rem;
+    }
+    .top-cart {
+        width: 2.5rem;
+        height: 2.5rem;
+        margin-right: 0.25rem;
+    }
+}
+
+@media (hover: hover) {
+    .card h2 a:hover,
+    .head-name:hover,
+    .quiet:hover {
+        color: var(--brand);
+    }
+    .button:not([aria-disabled="true"]):hover,
+    .top-cart:hover,
+    .tray-pill:hover {
+        opacity: 0.88;
+    }
+    .pick:hover {
+        border-color: var(--brand);
+        color: var(--brand-ink);
+        background: var(--brand);
+    }
+    /* Never see-through: the line is under it. */
+    .pick[aria-pressed="true"]:hover,
+    .arrow:hover {
+        filter: brightness(1.4);
+    }
+    .slot-out:hover,
+    .select select:not(:disabled):hover {
+        border-color: var(--line-strong);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tray-body {
+        animation: none;
+    }
+}

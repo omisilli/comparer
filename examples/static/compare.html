@@ -1,0 +1,280 @@
+<!doctype html>
+<!-- Written by pages.mjs from ../watches.json: change those, not this. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Watches, side by side — comparer</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/comparer@1.0.0/index.css" />
+        <link rel="stylesheet" href="./example.css" />
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body data-pg-comparer data-pg-comparer-max="6" data-pg-comparer-address="write">
+        <main class="comparison">
+            <header class="comparison-head">
+                <div>
+                    <p class="links"><a href="./index.html">← All watches</a></p>
+                    <h1>Watches, side by side</h1>
+                    <p>The address follows what you choose: copy it, send it, it opens the same.</p>
+                    <div class="setting" role="group" aria-label="How many at most">
+                <span>How many at most:</span>
+                <button type="button" data-max="3">3</button>
+                <button type="button" data-max="6">6</button>
+                <button type="button" data-max="none">No limit</button>
+            </div>
+            <script>
+                // The example's own: how many at most, the same on both pages.
+                (() => {
+                    const buttons = document.querySelectorAll("[data-max]");
+                    const setMax = (max) => {
+                        document.body.dataset.pgComparerMax = max;
+                        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.max === max)));
+                    };
+                    buttons.forEach((b) => b.addEventListener("click", () => {
+                        setMax(b.dataset.max);
+                        try {
+                            localStorage.setItem("pg-comparer-example-max", b.dataset.max);
+                        } catch {}
+                    }));
+                    let kept = null;
+                    try {
+                        kept = localStorage.getItem("pg-comparer-example-max");
+                    } catch {}
+                    setMax(kept || "6");
+                })();
+            </script>
+                </div>
+                <div class="scheme" role="group" aria-label="Colour scheme">
+                <button type="button" data-scheme-choice="system">System</button>
+                <button type="button" data-scheme-choice="light">Light</button>
+                <button type="button" data-scheme-choice="dark">Dark</button>
+            </div>
+            <script>
+                // The colour-scheme switch: one choice for every example, kept in this
+                // browser — an example open in another tab follows it.
+                (() => {
+                    const key = "pg-example-scheme";
+                    const root = document.documentElement;
+                    const system = matchMedia("(prefers-color-scheme: dark)");
+                    const buttons = document.querySelectorAll("[data-scheme-choice]");
+                    let choice = "system";
+                    try {
+                        choice = localStorage.getItem(key) || "system";
+                    } catch {}
+                    const apply = () => {
+                        const dark = choice === "dark" || (choice === "system" && system.matches);
+                        root.dataset.scheme = dark ? "dark" : "light";
+                        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                    };
+                    buttons.forEach((b) =>
+                        b.addEventListener("click", () => {
+                            choice = b.dataset.schemeChoice;
+                            try {
+                                localStorage.setItem(key, choice);
+                            } catch {}
+                            apply();
+                        }),
+                    );
+                    system.addEventListener("change", apply);
+                    addEventListener("storage", (e) => {
+                        if (e.key !== key) return;
+                        choice = e.newValue || "system";
+                        apply();
+                    });
+                    apply();
+                })();
+            </script>
+            </header>
+
+            <div class="tools">
+                <label class="check"><input type="checkbox" data-pg-comparer-differences />Only the differences</label>
+                <p class="differences"><b data-pg-comparer-difference-count>0</b> differences</p>
+                <label class="select select-add"><span class="visually-hidden">Add a watch</span><select data-pg-comparer-add><option value="">Add a watch</option></select></label>
+                <button type="button" class="quiet" data-pg-comparer-clear>Clear the list</button>
+            </div>
+
+            <div class="table">
+                <!-- The names on top, once the table's own have scrolled away. -->
+                <div data-pg-comparer-bar>
+                    <div class="on-top">
+                        <span class="features">Features</span>
+                        <ul data-pg-comparer-slots>
+                            <template data-pg-comparer-slot>
+                                <li class="top-item">
+                                    <div class="pg-imageGroup"><img data-pg-comparer-field="image" alt="" /></div>
+                                    <span class="top-name"><b data-pg-comparer-field="name"></b><span class="code" data-pg-comparer-field="code"></span><span class="top-price" data-pg-comparer-field="price"></span></span>
+                                    <button type="button" class="top-cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h13l1 12.5h-15z M8.75 10.5V7a3.25 3.25 0 0 1 6.5 0v3.5" /></svg><span class="visually-hidden">Add <span data-pg-comparer-field="name"></span> to cart</span></button>
+                                </li>
+                            </template>
+                        </ul>
+                        <button type="button" class="arrow arrow-prev" data-pg-comparer-prev aria-label="The watch before" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+                        <button type="button" class="arrow arrow-next" data-pg-comparer-next aria-label="The next watch" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+                    </div>
+                </div>
+                <div data-pg-comparer-scroll>
+                    <table data-pg-comparer-table>
+                        <caption class="visually-hidden">The chosen watches, side by side</caption>
+                        <thead>
+                            <tr>
+                                <td><span class="features">Features</span></td>
+                                <th scope="col" data-pg-comparer-column="conquest">
+                                    <label class="select"><span class="visually-hidden">Another watch instead of Conquest</span><select data-pg-comparer-swap></select></label>
+                                    <div class="head-photo">
+                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/conquest.jpg" alt="A round steel watch, two-tone, with a white dial" /></div>
+                                        <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out Conquest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                                    </div>
+                                    <span class="brand">Longines</span>
+                                    <a class="head-name" data-pg-comparer-field="link" href="./index.html#conquest"><span data-pg-comparer-field="name">Conquest</span></a>
+                                    <span class="code" data-pg-comparer-field="code">L34603187</span>
+                                    <span class="price" data-pg-comparer-field="price">93.500 TL</span>
+                                    <button type="button" class="button">Add to cart</button>
+                                </th>
+                                <th scope="col" data-pg-comparer-column="la-grande-classique">
+                                    <label class="select"><span class="visually-hidden">Another watch instead of La Grande Classique</span><select data-pg-comparer-swap></select></label>
+                                    <div class="head-photo">
+                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/la-grande-classique.jpg" alt="A thin round watch with a mother-of-pearl dial and a two-tone bracelet" /></div>
+                                        <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out La Grande Classique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                                    </div>
+                                    <span class="brand">Longines</span>
+                                    <a class="head-name" data-pg-comparer-field="link" href="./index.html#la-grande-classique"><span data-pg-comparer-field="name">La Grande Classique</span></a>
+                                    <span class="code" data-pg-comparer-field="code">L45122877</span>
+                                    <span class="price" data-pg-comparer-field="price">113.000 TL</span>
+                                    <button type="button" class="button">Add to cart</button>
+                                </th>
+                                <th scope="col" data-pg-comparer-column="mini-dolcevita">
+                                    <label class="select"><span class="visually-hidden">Another watch instead of Mini DolceVita</span><select data-pg-comparer-swap></select></label>
+                                    <div class="head-photo">
+                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/mini-dolcevita.jpg" alt="A small rectangular watch on a red leather strap wound twice" /></div>
+                                        <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out Mini DolceVita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                                    </div>
+                                    <span class="brand">Longines</span>
+                                    <a class="head-name" data-pg-comparer-field="link" href="./index.html#mini-dolcevita"><span data-pg-comparer-field="name">Mini DolceVita</span></a>
+                                    <span class="code" data-pg-comparer-field="code">L52004750</span>
+                                    <span class="price" data-pg-comparer-field="price">99.000 TL</span>
+                                    <button type="button" class="button">Add to cart</button>
+                                </th>
+                                <th scope="col" data-pg-comparer-column="primaluna">
+                                    <label class="select"><span class="visually-hidden">Another watch instead of PrimaLuna</span><select data-pg-comparer-swap></select></label>
+                                    <div class="head-photo">
+                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/primaluna.jpg" alt="A round steel watch with a green dial and the phases of the moon" /></div>
+                                        <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out PrimaLuna"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                                    </div>
+                                    <span class="brand">Longines</span>
+                                    <a class="head-name" data-pg-comparer-field="link" href="./index.html#primaluna"><span data-pg-comparer-field="name">PrimaLuna</span></a>
+                                    <span class="code" data-pg-comparer-field="code">L81154676</span>
+                                    <span class="price" data-pg-comparer-field="price">97.000 TL</span>
+                                    <button type="button" class="button">Add to cart</button>
+                                </th>
+                                <th scope="col" data-pg-comparer-column="le-locle">
+                                    <label class="select"><span class="visually-hidden">Another watch instead of Le Locle</span><select data-pg-comparer-swap></select></label>
+                                    <div class="head-photo">
+                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/le-locle.jpg" alt="A round two-tone watch with a patterned green dial" /></div>
+                                        <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out Le Locle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                                    </div>
+                                    <span class="brand">Tissot</span>
+                                    <a class="head-name" data-pg-comparer-field="link" href="./index.html#le-locle"><span data-pg-comparer-field="name">Le Locle</span></a>
+                                    <span class="code" data-pg-comparer-field="code">T0062072209601</span>
+                                    <span class="price" data-pg-comparer-field="price">55.080 TL</span>
+                                    <button type="button" class="button">Add to cart</button>
+                                </th>
+                                <th scope="col" data-pg-comparer-column="ballade">
+                                    <label class="select"><span class="visually-hidden">Another watch instead of Ballade</span><select data-pg-comparer-swap></select></label>
+                                    <div class="head-photo">
+                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/ballade.jpg" alt="A round steel watch with a fluted bezel and an ice blue dial" /></div>
+                                        <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out Ballade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                                    </div>
+                                    <span class="brand">Tissot</span>
+                                    <a class="head-name" data-pg-comparer-field="link" href="./index.html#ballade"><span data-pg-comparer-field="name">Ballade</span></a>
+                                    <span class="code" data-pg-comparer-field="code">T1562101135100</span>
+                                    <span class="price" data-pg-comparer-field="price">20.660 TL</span>
+                                    <button type="button" class="button">Add to cart</button>
+                                </th>
+                                <th scope="col" data-pg-comparer-column="la-grande-classique-blue">
+                                    <label class="select"><span class="visually-hidden">Another watch instead of La Grande Classique Blue</span><select data-pg-comparer-swap></select></label>
+                                    <div class="head-photo">
+                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/la-grande-classique-blue.jpg" alt="A thin round steel watch with a blue dial" /></div>
+                                        <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out La Grande Classique Blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                                    </div>
+                                    <span class="brand">Longines</span>
+                                    <a class="head-name" data-pg-comparer-field="link" href="./index.html#la-grande-classique-blue"><span data-pg-comparer-field="name">La Grande Classique Blue</span></a>
+                                    <span class="code" data-pg-comparer-field="code">L45124976</span>
+                                    <span class="price" data-pg-comparer-field="price">90.000 TL</span>
+                                    <button type="button" class="button">Add to cart</button>
+                                </th>
+                                <th scope="col" data-pg-comparer-column="primaluna-white">
+                                    <label class="select"><span class="visually-hidden">Another watch instead of PrimaLuna White</span><select data-pg-comparer-swap></select></label>
+                                    <div class="head-photo">
+                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/primaluna-white.jpg" alt="A round steel watch with a mother-of-pearl dial and the phases of the moon" /></div>
+                                        <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out PrimaLuna White"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                                    </div>
+                                    <span class="brand">Longines</span>
+                                    <a class="head-name" data-pg-comparer-field="link" href="./index.html#primaluna-white"><span data-pg-comparer-field="name">PrimaLuna White</span></a>
+                                    <span class="code" data-pg-comparer-field="code">L81154876</span>
+                                    <span class="price" data-pg-comparer-field="price">99.000 TL</span>
+                                    <button type="button" class="button">Add to cart</button>
+                                </th>
+                                <th scope="col" data-pg-comparer-column="le-locle-silver">
+                                    <label class="select"><span class="visually-hidden">Another watch instead of Le Locle Silver</span><select data-pg-comparer-swap></select></label>
+                                    <div class="head-photo">
+                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/le-locle-silver.jpg" alt="A round watch, steel and rose, with a patterned silver dial" /></div>
+                                        <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out Le Locle Silver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                                    </div>
+                                    <span class="brand">Tissot</span>
+                                    <a class="head-name" data-pg-comparer-field="link" href="./index.html#le-locle-silver"><span data-pg-comparer-field="name">Le Locle Silver</span></a>
+                                    <span class="code" data-pg-comparer-field="code">T0062072203600</span>
+                                    <span class="price" data-pg-comparer-field="price">52.330 TL</span>
+                                    <button type="button" class="button">Add to cart</button>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="section" data-pg-comparer-section><th scope="rowgroup">Case</th></tr>
+                            <tr><th scope="row">Shape</th><td>Round</td><td>Round</td><td>Rectangular</td><td>Round</td><td>Round</td><td>Round</td><td>Round</td><td>Round</td><td>Round</td></tr>
+                            <tr><th scope="row">Size</th><td>34 mm</td><td>29 mm</td><td>21.5 × 29 mm</td><td>30.5 mm</td><td>29 mm</td><td>34 mm</td><td>29 mm</td><td>30.5 mm</td><td>29 mm</td></tr>
+                            <tr><th scope="row">Material</th><td>Stainless steel</td><td>Stainless steel</td><td>Stainless steel</td><td>Stainless steel</td><td>Stainless steel</td><td>Stainless steel</td><td>Stainless steel</td><td>Stainless steel</td><td>Stainless steel</td></tr>
+                            <tr><th scope="row">Colour</th><td>—</td><td>Yellow</td><td>—</td><td>Silver</td><td>—</td><td>Grey</td><td>Silver</td><td>Silver</td><td>—</td></tr>
+                            <tr><th scope="row">Glass</th><td>Sapphire crystal</td><td>Sapphire crystal</td><td>Sapphire crystal</td><td>Sapphire crystal</td><td>Sapphire crystal</td><td>Sapphire crystal</td><td>Sapphire crystal</td><td>Sapphire crystal</td><td>Sapphire crystal</td></tr>
+                            <tr><th scope="row">Water resistance</th><td>10 ATM</td><td>3 ATM</td><td>3 ATM</td><td>3 ATM</td><td>3 ATM</td><td>10 ATM</td><td>3 ATM</td><td>3 ATM</td><td>3 ATM</td></tr>
+                            <tr class="section" data-pg-comparer-section><th scope="rowgroup">Dial and strap</th></tr>
+                            <tr><th scope="row">Dial</th><td>White</td><td>White</td><td>Silver</td><td>Green</td><td>Green</td><td>Ice blue</td><td>Blue</td><td>White</td><td>Silver</td></tr>
+                            <tr><th scope="row">Strap</th><td>Stainless steel</td><td>Stainless steel</td><td>Leather</td><td>Stainless steel</td><td>Stainless steel</td><td>Stainless steel</td><td>Stainless steel</td><td>Stainless steel</td><td>Stainless steel</td></tr>
+                            <tr><th scope="row">Weight</th><td>91 g</td><td>55.9 g</td><td>25.1 g</td><td>94.3 g</td><td>77 g</td><td>85 g</td><td>55.5 g</td><td>94.4 g</td><td>77 g</td></tr>
+                            <tr class="section" data-pg-comparer-section><th scope="rowgroup">Movement</th></tr>
+                            <tr><th scope="row">Type</th><td>Quartz</td><td>Quartz</td><td>Quartz</td><td>Quartz</td><td>Automatic</td><td>Quartz</td><td>Quartz</td><td>Quartz</td><td>Automatic</td></tr>
+                            <tr><th scope="row">Calibre</th><td>—</td><td>L420</td><td>L178</td><td>L296</td><td>Powermatic 48.111</td><td>ETA F05.115</td><td>L420</td><td>L296</td><td>Powermatic 48.111</td></tr>
+                            <tr><th scope="row">Date</th><td>Yes</td><td>—</td><td>—</td><td>Yes</td><td>—</td><td>Yes</td><td>—</td><td>Yes</td><td>—</td></tr>
+                            <tr class="section" data-pg-comparer-section><th scope="rowgroup">General</th></tr>
+                            <tr><th scope="row">Gender</th><td>Women</td><td>Women</td><td>Women</td><td>Women</td><td>Women</td><td>Women</td><td>Women</td><td>Women</td><td>Women</td></tr>
+                            <tr><th scope="row">Guarantee</th><td>2 years</td><td>2 years</td><td>2 years</td><td>2 years</td><td>2 years</td><td>2 years</td><td>2 years</td><td>2 years</td><td>2 years</td></tr>
+                            <tr><th scope="row">Extra guarantee</th><td>—</td><td>—</td><td>—</td><td>—</td><td>0 years</td><td>0 years</td><td>—</td><td>—</td><td>0 years</td></tr>
+                            <tr><th scope="row">Made in</th><td>Switzerland</td><td>Switzerland</td><td>Switzerland</td><td>Switzerland</td><td>Switzerland</td><td>Switzerland</td><td>Switzerland</td><td>Switzerland</td><td>Switzerland</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <button type="button" class="arrow arrow-prev" data-pg-comparer-prev aria-label="The watch before" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+                <button type="button" class="arrow arrow-next" data-pg-comparer-next aria-label="The next watch" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+            </div>
+
+            <div class="empty" data-pg-comparer-empty hidden>
+                <p>Nothing to compare yet.</p>
+                <a class="button" href="./index.html">Choose from all watches</a>
+            </div>
+        </main>
+
+        <script type="module">
+            import { initComparer } from "https://cdn.jsdelivr.net/npm/@plusguard/comparer@1.0.0/dist/index.js";
+            initComparer();
+        </script>
+    </body>
+</html>

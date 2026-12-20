@@ -1,0 +1,277 @@
+{
+    "note": "From the watches' own pages on konyalisaat.com.tr, December 2026. A dash: the page doesn't say.",
+    "sections": [
+        {
+            "title": "Case",
+            "rows": [
+                "Shape",
+                "Size",
+                "Material",
+                "Colour",
+                "Glass",
+                "Water resistance"
+            ]
+        },
+        {
+            "title": "Dial and strap",
+            "rows": [
+                "Dial",
+                "Strap",
+                "Weight"
+            ]
+        },
+        {
+            "title": "Movement",
+            "rows": [
+                "Type",
+                "Calibre",
+                "Date"
+            ]
+        },
+        {
+            "title": "General",
+            "rows": [
+                "Gender",
+                "Guarantee",
+                "Extra guarantee",
+                "Made in"
+            ]
+        }
+    ],
+    "watches": [
+        {
+            "id": "conquest",
+            "brand": "Longines",
+            "name": "Conquest",
+            "code": "L34603187",
+            "price": "93.500 TL",
+            "alt": "A round steel watch, two-tone, with a white dial",
+            "values": {
+                "Shape": "Round",
+                "Size": "34 mm",
+                "Material": "Stainless steel",
+                "Colour": "—",
+                "Glass": "Sapphire crystal",
+                "Water resistance": "10 ATM",
+                "Dial": "White",
+                "Strap": "Stainless steel",
+                "Weight": "91 g",
+                "Type": "Quartz",
+                "Calibre": "—",
+                "Date": "Yes",
+                "Guarantee": "2 years",
+                "Made in": "Switzerland",
+                "Gender": "Women",
+                "Extra guarantee": "—"
+            }
+        },
+        {
+            "id": "la-grande-classique",
+            "brand": "Longines",
+            "name": "La Grande Classique",
+            "code": "L45122877",
+            "price": "113.000 TL",
+            "alt": "A thin round watch with a mother-of-pearl dial and a two-tone bracelet",
+            "values": {
+                "Shape": "Round",
+                "Size": "29 mm",
+                "Material": "Stainless steel",
+                "Colour": "Yellow",
+                "Glass": "Sapphire crystal",
+                "Water resistance": "3 ATM",
+                "Dial": "White",
+                "Strap": "Stainless steel",
+                "Weight": "55.9 g",
+                "Type": "Quartz",
+                "Calibre": "L420",
+                "Date": "—",
+                "Guarantee": "2 years",
+                "Made in": "Switzerland",
+                "Gender": "Women",
+                "Extra guarantee": "—"
+            }
+        },
+        {
+            "id": "mini-dolcevita",
+            "brand": "Longines",
+            "name": "Mini DolceVita",
+            "code": "L52004750",
+            "price": "99.000 TL",
+            "alt": "A small rectangular watch on a red leather strap wound twice",
+            "values": {
+                "Shape": "Rectangular",
+                "Size": "21.5 × 29 mm",
+                "Material": "Stainless steel",
+                "Colour": "—",
+                "Glass": "Sapphire crystal",
+                "Water resistance": "3 ATM",
+                "Dial": "Silver",
+                "Strap": "Leather",
+                "Weight": "25.1 g",
+                "Type": "Quartz",
+                "Calibre": "L178",
+                "Date": "—",
+                "Guarantee": "2 years",
+                "Made in": "Switzerland",
+                "Gender": "Women",
+                "Extra guarantee": "—"
+            }
+        },
+        {
+            "id": "primaluna",
+            "brand": "Longines",
+            "name": "PrimaLuna",
+            "code": "L81154676",
+            "price": "97.000 TL",
+            "alt": "A round steel watch with a green dial and the phases of the moon",
+            "values": {
+                "Shape": "Round",
+                "Size": "30.5 mm",
+                "Material": "Stainless steel",
+                "Colour": "Silver",
+                "Glass": "Sapphire crystal",
+                "Water resistance": "3 ATM",
+                "Dial": "Green",
+                "Strap": "Stainless steel",
+                "Weight": "94.3 g",
+                "Type": "Quartz",
+                "Calibre": "L296",
+                "Date": "Yes",
+                "Guarantee": "2 years",
+                "Made in": "Switzerland",
+                "Gender": "Women",
+                "Extra guarantee": "—"
+            }
+        },
+        {
+            "id": "le-locle",
+            "brand": "Tissot",
+            "name": "Le Locle",
+            "code": "T0062072209601",
+            "price": "55.080 TL",
+            "alt": "A round two-tone watch with a patterned green dial",
+            "values": {
+                "Shape": "Round",
+                "Size": "29 mm",
+                "Material": "Stainless steel",
+                "Colour": "—",
+                "Glass": "Sapphire crystal",
+                "Water resistance": "3 ATM",
+                "Dial": "Green",
+                "Strap": "Stainless steel",
+                "Weight": "77 g",
+                "Type": "Automatic",
+                "Calibre": "Powermatic 48.111",
+                "Date": "—",
+                "Guarantee": "2 years",
+                "Made in": "Switzerland",
+                "Gender": "Women",
+                "Extra guarantee": "0 years"
+            }
+        },
+        {
+            "id": "ballade",
+            "brand": "Tissot",
+            "name": "Ballade",
+            "code": "T1562101135100",
+            "price": "20.660 TL",
+            "alt": "A round steel watch with a fluted bezel and an ice blue dial",
+            "values": {
+                "Shape": "Round",
+                "Size": "34 mm",
+                "Material": "Stainless steel",
+                "Colour": "Grey",
+                "Glass": "Sapphire crystal",
+                "Water resistance": "10 ATM",
+                "Dial": "Ice blue",
+                "Strap": "Stainless steel",
+                "Weight": "85 g",
+                "Type": "Quartz",
+                "Calibre": "ETA F05.115",
+                "Date": "Yes",
+                "Guarantee": "2 years",
+                "Made in": "Switzerland",
+                "Gender": "Women",
+                "Extra guarantee": "0 years"
+            }
+        },
+        {
+            "id": "la-grande-classique-blue",
+            "brand": "Longines",
+            "name": "La Grande Classique Blue",
+            "code": "L45124976",
+            "price": "90.000 TL",
+            "alt": "A thin round steel watch with a blue dial",
+            "values": {
+                "Shape": "Round",
+                "Size": "29 mm",
+                "Material": "Stainless steel",
+                "Colour": "Silver",
+                "Glass": "Sapphire crystal",
+                "Water resistance": "3 ATM",
+                "Dial": "Blue",
+                "Strap": "Stainless steel",
+                "Weight": "55.5 g",
+                "Type": "Quartz",
+                "Calibre": "L420",
+                "Date": "—",
+                "Guarantee": "2 years",
+                "Made in": "Switzerland",
+                "Gender": "Women",
+                "Extra guarantee": "—"
+            }
+        },
+        {
+            "id": "primaluna-white",
+            "brand": "Longines",
+            "name": "PrimaLuna White",
+            "code": "L81154876",
+            "price": "99.000 TL",
+            "alt": "A round steel watch with a mother-of-pearl dial and the phases of the moon",
+            "values": {
+                "Shape": "Round",
+                "Size": "30.5 mm",
+                "Material": "Stainless steel",
+                "Colour": "Silver",
+                "Glass": "Sapphire crystal",
+                "Water resistance": "3 ATM",
+                "Dial": "White",
+                "Strap": "Stainless steel",
+                "Weight": "94.4 g",
+                "Type": "Quartz",
+                "Calibre": "L296",
+                "Date": "Yes",
+                "Guarantee": "2 years",
+                "Made in": "Switzerland",
+                "Gender": "Women",
+                "Extra guarantee": "—"
+            }
+        },
+        {
+            "id": "le-locle-silver",
+            "brand": "Tissot",
+            "name": "Le Locle Silver",
+            "code": "T0062072203600",
+            "price": "52.330 TL",
+            "alt": "A round watch, steel and rose, with a patterned silver dial",
+            "values": {
+                "Shape": "Round",
+                "Size": "29 mm",
+                "Material": "Stainless steel",
+                "Colour": "—",
+                "Glass": "Sapphire crystal",
+                "Water resistance": "3 ATM",
+                "Dial": "Silver",
+                "Strap": "Stainless steel",
+                "Weight": "77 g",
+                "Type": "Automatic",
+                "Calibre": "Powermatic 48.111",
+                "Date": "—",
+                "Guarantee": "2 years",
+                "Made in": "Switzerland",
+                "Gender": "Women",
+                "Extra guarantee": "0 years"
+            }
+        }
+    ]
+}

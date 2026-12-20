@@ -1,0 +1,229 @@
+/*
+ * comparer — the CSS half: the table's columns, what is hidden, the names
+ * that stay on top. The look of the cards, the tray and the table is the
+ * site's.
+ *
+ * Set on the table's box or above:
+ *   --pg-comparer-view     how many columns are in view when there are more: 2;
+ *                         from 64rem 3
+ *   --pg-comparer-side     the room at both sides of the table; from 48rem at
+ *                         the labels' side only (default 0)
+ *   --pg-comparer-label    the labels' column, from 48rem (default 12rem)
+ *   --pg-comparer-top      where the names stick: the height of the site's
+ *                         own sticky header (default 0)
+ */
+
+[data-pg-comparer-tray][hidden],
+[data-pg-comparer-tray] [hidden],
+[data-pg-comparer-notice][hidden],
+[data-pg-comparer-empty][hidden],
+[data-pg-comparer-scroll][hidden],
+[data-pg-comparer-table] [hidden],
+[data-pg-comparer-prev][hidden],
+[data-pg-comparer-next][hidden],
+[data-pg-comparer-slots] [hidden] {
+    display: none !important;
+}
+
+/* Every column is in the page; until the script has said which are chosen,
+   the table is kept back. Without scripts, all of it shows. */
+@media (scripting: enabled) {
+    [data-pg-comparer-table]:not([data-pg-comparer-ready]) {
+        visibility: hidden;
+    }
+}
+
+/* A column's width, for the table and the names on top alike. Fewer than fit
+   share the place. */
+[data-pg-comparer-scroll],
+[data-pg-comparer-bar] {
+    --pg-comparer-lead: var(--pg-comparer-side, 0px);
+    --pg-comparer-end: var(--pg-comparer-side, 0px);
+    --pg-comparer-width: calc(
+        (100cqi - var(--pg-comparer-lead) - var(--pg-comparer-end)) / var(--pg-comparer-view, 2)
+    );
+}
+@media (min-width: 48rem) {
+    [data-pg-comparer-scroll],
+    [data-pg-comparer-bar] {
+        --pg-comparer-lead: calc(var(--pg-comparer-side, 0px) + var(--pg-comparer-label, 12rem));
+        /* None at the right: the last column's room is a cell's own, as the
+           others'. */
+        --pg-comparer-end: 0px;
+    }
+}
+@media (min-width: 64rem) {
+    [data-pg-comparer-scroll],
+    [data-pg-comparer-bar] {
+        --pg-comparer-width: calc(
+            (100cqi - var(--pg-comparer-lead) - var(--pg-comparer-end)) / var(--pg-comparer-view, 3)
+        );
+    }
+}
+
+/* The table's own scroll, sideways: the page never scrolls with it. One
+   swipe, one column: it stops at each. Positioned, or text hidden for the
+   eye (position: absolute) in a far column would widen the page. At its
+   ends it stands still ("none", not "contain"): stretched further by a
+   trackpad, the whole box would go along, the labels too. */
+[data-pg-comparer-scroll] {
+    position: relative;
+    container-type: inline-size;
+    overflow-x: auto;
+    overscroll-behavior-x: none;
+    scroll-padding-left: var(--pg-comparer-lead);
+    scroll-snap-type: x mandatory;
+}
+
+/* A row is a grid: the columns in the order they were chosen, the markup
+   never moved. The script gives the table its roles back. */
+[data-pg-comparer-table],
+[data-pg-comparer-table] > :is(caption, thead, tbody, tfoot) {
+    display: block;
+}
+[data-pg-comparer-table] {
+    min-width: calc(
+        var(--pg-comparer-lead) + var(--pg-comparer-columns, 1) * var(--pg-comparer-width) + var(--pg-comparer-end)
+    );
+}
+[data-pg-comparer-table] tr {
+    display: grid;
+    grid-template-columns: repeat(var(--pg-comparer-columns, 1), minmax(var(--pg-comparer-width), 1fr));
+    box-sizing: border-box;
+    padding-inline: var(--pg-comparer-lead) var(--pg-comparer-end);
+}
+[data-pg-comparer-table] :is(th, td) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* The row's first cell. On a phone a section's title: a line of its own, it
+   stays as the values are swiped. A label too, until the script has written
+   it over each value (below). */
+[data-pg-comparer-table] tr > :first-child {
+    position: sticky;
+    left: var(--pg-comparer-lead);
+    z-index: 1;
+    grid-column: 1 / -1;
+    justify-self: start;
+    max-width: calc(100cqi - 2 * var(--pg-comparer-lead));
+}
+[data-pg-comparer-table] thead tr > :first-child {
+    display: none;
+}
+/* A phone: every value has its label over it, swiped with it. The row's own
+   is for a screen reader only, and the ones over the values aren't for it. */
+[data-pg-comparer-ready] :is(tbody, tfoot) tr:not([data-pg-comparer-section]) > :first-child {
+    position: absolute;
+    clip-path: inset(50%);
+}
+[data-pg-comparer-ready] td[data-pg-comparer-label]::before {
+    content: attr(data-pg-comparer-label);
+    content: attr(data-pg-comparer-label) / "";
+    display: block;
+}
+[data-pg-comparer-table] [data-pg-comparer-column] {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+
+/* Dragged, by the script: sideways is its own, up and down the page's. */
+[data-pg-comparer-swipes] {
+    cursor: grab;
+    touch-action: pan-y pinch-zoom;
+}
+[data-pg-comparer-dragging] {
+    cursor: grabbing;
+    scroll-snap-type: none !important;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* The names on top: they take no room, shown once the heads have left. */
+[data-pg-comparer-bar] {
+    position: sticky;
+    top: var(--pg-comparer-top, 0px);
+    z-index: 3;
+    height: 0;
+    container-type: inline-size;
+    visibility: hidden;
+}
+[data-pg-comparer-bar][data-pg-comparer-shown] {
+    visibility: visible;
+}
+[data-pg-comparer-bar] > * {
+    position: absolute;
+    inset: 0 0 auto;
+}
+[data-pg-comparer-bar] [data-pg-comparer-slots] {
+    position: relative;
+    display: grid;
+    grid-template-columns:
+        var(--pg-comparer-side, 0px) repeat(var(--pg-comparer-columns, 1), minmax(var(--pg-comparer-width), 1fr))
+        var(--pg-comparer-end);
+    overflow: hidden;
+}
+/* The room at both sides. */
+[data-pg-comparer-bar] [data-pg-comparer-slots]::before,
+[data-pg-comparer-bar] [data-pg-comparer-slots]::after {
+    content: "";
+}
+[data-pg-comparer-bar] [data-pg-comparer-slots] > * {
+    min-width: 0;
+}
+
+/* From 48rem: the labels in a column of their own, the side's room in it, so
+   that nothing shows to the left of them. */
+@media (min-width: 48rem) {
+    [data-pg-comparer-table] tr {
+        grid-template-columns: var(--pg-comparer-lead) repeat(
+                var(--pg-comparer-columns, 1),
+                minmax(var(--pg-comparer-width), 1fr)
+            );
+        padding-left: 0;
+    }
+    [data-pg-comparer-table] tr > :first-child,
+    [data-pg-comparer-table] thead tr > :first-child {
+        display: block;
+        /* Two pixels past the edge, which is cut: where a pixel isn't whole
+           (a zoomed page) a hair of what is under it would show. */
+        left: -2px;
+        margin-left: -2px;
+        grid-column: auto;
+        justify-self: stretch;
+        box-sizing: border-box;
+        max-width: none;
+        padding-left: calc(var(--pg-comparer-side, 0px) + 2px);
+    }
+    [data-pg-comparer-ready] :is(tbody, tfoot) tr:not([data-pg-comparer-section]) > :first-child {
+        position: sticky;
+        clip-path: none;
+    }
+    [data-pg-comparer-ready] td[data-pg-comparer-label]::before {
+        content: none;
+    }
+    /* A section's title runs the whole row. */
+    [data-pg-comparer-table] tr[data-pg-comparer-section] > :first-child {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+    [data-pg-comparer-bar] [data-pg-comparer-slots] {
+        grid-template-columns:
+            0 repeat(var(--pg-comparer-columns, 1), minmax(var(--pg-comparer-width), 1fr))
+            var(--pg-comparer-end);
+        margin-left: var(--pg-comparer-lead);
+    }
+    /* The scrollbar under what is swiped, not under the labels. Where a
+       browser has no such part (Firefox), its own, all along. */
+    [data-pg-comparer-scroll]::-webkit-scrollbar {
+        height: 0.625rem;
+    }
+    [data-pg-comparer-scroll]::-webkit-scrollbar-track {
+        margin-left: var(--pg-comparer-lead);
+    }
+    [data-pg-comparer-scroll]::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: 1rem;
+        background: color-mix(in srgb, currentColor 45%, transparent) padding-box;
+    }
+}
