@@ -119,6 +119,14 @@ interface State {
     minimised: boolean;
     /** Opened from a link: shown, not kept, till the visitor changes it. */
     borrowed: boolean;
+    /** What is kept, as this page last read or wrote it: another there now is
+     *  another page's. */
+    seen: string | null;
+    /** What this page would keep, as last drawn: only when that changes does
+     *  drawing write. */
+    drawn: string | null;
+    /** Just taken over from another page: not written back in our own words. */
+    taken: boolean;
     /** Columns asked for: not asked again while they are on their way. */
     asked: Set<string>;
     /** Those that couldn't be had: not asked again till told to. */
@@ -181,11 +189,18 @@ function text(el: Element, value: string) {
 
 /* ---- What is kept ------------------------------------------------------ */
 
-function read(group: string): { ids: string[]; items: [string, Fields][]; minimised: boolean } {
-    const nothing = { ids: [], items: [], minimised: false };
-    if (setting(group, "remember") === "off") return nothing;
+function stored(group: string): string | null {
+    if (setting(group, "remember") === "off") return null;
     try {
-        const kept = JSON.parse(localStorage.getItem(storeOf(group)) || "{}");
+        return localStorage.getItem(storeOf(group));
+    } catch {
+        return null;
+    }
+}
+function read(raw: string | null): { ids: string[]; items: [string, Fields][]; minimised: boolean } {
+    const nothing = { ids: [], items: [], minimised: false };
+    try {
+        const kept = JSON.parse(raw || "{}");
         if (!Array.isArray(kept.ids)) return nothing;
         return {
             ids: kept.ids.filter((id: unknown) => typeof id === "string"),
@@ -196,22 +211,47 @@ function read(group: string): { ids: string[]; items: [string, Fields][]; minimi
         return nothing;
     }
 }
-function keep(group: string, state: State) {
+/**
+ * `chosen`: the visitor did something here. Else it is only drawn, and what is
+ * new is a card's price or picture: that is kept too, but never over what
+ * another page has written meanwhile, nor in answer to it. Two pages whose
+ * cards differ — another picture, another link — would write over each other
+ * without end, and a choice made in between be lost.
+ */
+function keep(group: string, state: State, chosen = false) {
     if (state.borrowed || setting(group, "remember") === "off") return;
     const items: Record<string, Fields> = {};
     state.ids.forEach((id) => (items[id] = state.items.get(id) || {}));
     const value = JSON.stringify({ ids: state.ids, items, minimised: state.minimised });
+    const fresh = value !== state.drawn && !state.taken;
+    state.drawn = value;
+    state.taken = false;
+    if (!chosen && (!fresh || stored(group) !== state.seen)) return;
     try {
         if (localStorage.getItem(storeOf(group)) !== value) localStorage.setItem(storeOf(group), value);
+        state.seen = value;
     } catch {
         /* Private mode, storage full: the choice lasts as long as the page. */
     }
+}
+/** What another page has chosen meanwhile, if it has: ours from now on. */
+function takeOver(group: string, state: State): boolean {
+    const raw = stored(group);
+    if (state.borrowed || raw === state.seen) return false;
+    state.seen = raw;
+    const kept = read(raw);
+    kept.items.forEach(([id, fields]) => state.items.set(id, fields));
+    const other = kept.ids.join() !== state.ids.join();
+    state.ids = kept.ids;
+    state.taken = true;
+    return other;
 }
 
 function stateOf(group: string): State {
     let state = states.get(group);
     if (state) return state;
-    const kept = read(group);
+    const raw = stored(group);
+    const kept = read(raw);
     const trays = parts(group, "tray");
     state = {
         ids: kept.ids,
@@ -219,6 +259,9 @@ function stateOf(group: string): State {
         only: false,
         minimised: kept.ids.length ? kept.minimised : trays.some((t) => t.getAttribute(`${P}-tray`) === "minimised"),
         borrowed: false,
+        seen: raw,
+        drawn: null,
+        taken: false,
         asked: new Set(),
         failed: new Set(),
     };
@@ -258,7 +301,7 @@ function choose(group: string, ids: string[]) {
     if (ids.join() === state.ids.join()) return;
     state.ids = ids;
     state.borrowed = false;
-    keep(group, state);
+    keep(group, state, true);
     refresh();
     send("change", { group, ids: [...ids] });
 }
@@ -950,6 +993,7 @@ export function initComparer(): () => void {
         if (!button || group === null) return;
         const is = (name: string) => button.hasAttribute(`${P}-${name}`);
         const state = stateOf(group);
+        takeOver(group, state);
         if (is("go")) {
             if (button.getAttribute("aria-disabled") === "true") event.preventDefault();
             return;
@@ -990,7 +1034,7 @@ export function initComparer(): () => void {
         } else if (is("clear")) choose(group, []);
         else if (is("tray-toggle")) {
             state.minimised = !state.minimised;
-            keep(group, state);
+            keep(group, state, true);
             drawAll();
             const tray = button.closest(at("tray"));
             const other = [...(tray?.querySelectorAll<HTMLElement>(at("tray-toggle")) || [])].find(
@@ -1009,6 +1053,7 @@ export function initComparer(): () => void {
         if (!(el instanceof HTMLElement)) return;
         const group = groupOf(el);
         if (group === null) return;
+        takeOver(group, stateOf(group));
         const { ids } = stateOf(group);
         if (el.matches(at("differences"))) only(group, (el as HTMLInputElement).checked);
         else if (el.matches(at("add"))) {
@@ -1027,16 +1072,14 @@ export function initComparer(): () => void {
                 ?.focus({ preventScroll: true });
         }
     };
-    // Another tab chose.
-    const onStorage = (event: StorageEvent) => {
+    // Another tab chose; or this page is back with the back button, as it was
+    // left, and the one after it chose.
+    const onOther = () => {
         for (const [group, state] of states) {
-            if (event.key !== storeOf(group) && event.key !== null) continue;
-            if (state.borrowed) continue;
-            const kept = read(group);
-            kept.items.forEach(([id, fields]) => state.items.set(id, fields));
-            state.ids = kept.ids;
+            const other = takeOver(group, state);
+            if (!state.taken) continue;
             drawAll();
-            send("change", { group, ids: [...state.ids] });
+            if (other) send("change", { group, ids: [...state.ids] });
         }
     };
 
@@ -1050,7 +1093,8 @@ export function initComparer(): () => void {
     document.addEventListener("change", onChange);
     document.addEventListener("scroll", onMove, { passive: true, capture: true });
     addEventListener("resize", onMove);
-    addEventListener("storage", onStorage);
+    addEventListener("storage", onOther);
+    addEventListener("pageshow", onOther);
     addEventListener("online", onOnline);
     watcher.observe(document.documentElement, {
         childList: true,
@@ -1070,7 +1114,8 @@ export function initComparer(): () => void {
         document.removeEventListener("change", onChange);
         document.removeEventListener("scroll", onMove, true);
         removeEventListener("resize", onMove);
-        removeEventListener("storage", onStorage);
+        removeEventListener("storage", onOther);
+        removeEventListener("pageshow", onOther);
         removeEventListener("online", onOnline);
         refresh = () => {};
         states.clear();

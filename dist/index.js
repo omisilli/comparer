@@ -157,12 +157,20 @@ function text(el, value) {
         el.textContent = value;
 }
 /* ---- What is kept ------------------------------------------------------ */
-function read(group) {
-    const nothing = { ids: [], items: [], minimised: false };
+function stored(group) {
     if (setting(group, "remember") === "off")
-        return nothing;
+        return null;
     try {
-        const kept = JSON.parse(localStorage.getItem(storeOf(group)) || "{}");
+        return localStorage.getItem(storeOf(group));
+    }
+    catch {
+        return null;
+    }
+}
+function read(raw) {
+    const nothing = { ids: [], items: [], minimised: false };
+    try {
+        const kept = JSON.parse(raw || "{}");
         if (!Array.isArray(kept.ids))
             return nothing;
         return {
@@ -175,25 +183,52 @@ function read(group) {
         return nothing;
     }
 }
-function keep(group, state) {
+/**
+ * `chosen`: the visitor did something here. Else it is only drawn, and what is
+ * new is a card's price or picture: that is kept too, but never over what
+ * another page has written meanwhile, nor in answer to it. Two pages whose
+ * cards differ — another picture, another link — would write over each other
+ * without end, and a choice made in between be lost.
+ */
+function keep(group, state, chosen = false) {
     if (state.borrowed || setting(group, "remember") === "off")
         return;
     const items = {};
     state.ids.forEach((id) => (items[id] = state.items.get(id) || {}));
     const value = JSON.stringify({ ids: state.ids, items, minimised: state.minimised });
+    const fresh = value !== state.drawn && !state.taken;
+    state.drawn = value;
+    state.taken = false;
+    if (!chosen && (!fresh || stored(group) !== state.seen))
+        return;
     try {
         if (localStorage.getItem(storeOf(group)) !== value)
             localStorage.setItem(storeOf(group), value);
+        state.seen = value;
     }
     catch {
         /* Private mode, storage full: the choice lasts as long as the page. */
     }
 }
+/** What another page has chosen meanwhile, if it has: ours from now on. */
+function takeOver(group, state) {
+    const raw = stored(group);
+    if (state.borrowed || raw === state.seen)
+        return false;
+    state.seen = raw;
+    const kept = read(raw);
+    kept.items.forEach(([id, fields]) => state.items.set(id, fields));
+    const other = kept.ids.join() !== state.ids.join();
+    state.ids = kept.ids;
+    state.taken = true;
+    return other;
+}
 function stateOf(group) {
     let state = states.get(group);
     if (state)
         return state;
-    const kept = read(group);
+    const raw = stored(group);
+    const kept = read(raw);
     const trays = parts(group, "tray");
     state = {
         ids: kept.ids,
@@ -201,6 +236,9 @@ function stateOf(group) {
         only: false,
         minimised: kept.ids.length ? kept.minimised : trays.some((t) => t.getAttribute(`${P}-tray`) === "minimised"),
         borrowed: false,
+        seen: raw,
+        drawn: null,
+        taken: false,
         asked: new Set(),
         failed: new Set(),
     };
@@ -242,7 +280,7 @@ function choose(group, ids) {
         return;
     state.ids = ids;
     state.borrowed = false;
-    keep(group, state);
+    keep(group, state, true);
     refresh();
     send("change", { group, ids: [...ids] });
 }
@@ -968,6 +1006,7 @@ export function initComparer() {
             return;
         const is = (name) => button.hasAttribute(`${P}-${name}`);
         const state = stateOf(group);
+        takeOver(group, state);
         if (is("go")) {
             if (button.getAttribute("aria-disabled") === "true")
                 event.preventDefault();
@@ -1021,7 +1060,7 @@ export function initComparer() {
             choose(group, []);
         else if (is("tray-toggle")) {
             state.minimised = !state.minimised;
-            keep(group, state);
+            keep(group, state, true);
             drawAll();
             const tray = button.closest(at("tray"));
             const other = [...(tray?.querySelectorAll(at("tray-toggle")) || [])].find((el) => el.offsetParent !== null);
@@ -1040,6 +1079,7 @@ export function initComparer() {
         const group = groupOf(el);
         if (group === null)
             return;
+        takeOver(group, stateOf(group));
         const { ids } = stateOf(group);
         if (el.matches(at("differences")))
             only(group, el.checked);
@@ -1062,18 +1102,16 @@ export function initComparer() {
                 ?.focus({ preventScroll: true });
         }
     };
-    // Another tab chose.
-    const onStorage = (event) => {
+    // Another tab chose; or this page is back with the back button, as it was
+    // left, and the one after it chose.
+    const onOther = () => {
         for (const [group, state] of states) {
-            if (event.key !== storeOf(group) && event.key !== null)
+            const other = takeOver(group, state);
+            if (!state.taken)
                 continue;
-            if (state.borrowed)
-                continue;
-            const kept = read(group);
-            kept.items.forEach(([id, fields]) => state.items.set(id, fields));
-            state.ids = kept.ids;
             drawAll();
-            send("change", { group, ids: [...state.ids] });
+            if (other)
+                send("change", { group, ids: [...state.ids] });
         }
     };
     // The connection is back: those that couldn't be had, again.
@@ -1085,7 +1123,8 @@ export function initComparer() {
     document.addEventListener("change", onChange);
     document.addEventListener("scroll", onMove, { passive: true, capture: true });
     addEventListener("resize", onMove);
-    addEventListener("storage", onStorage);
+    addEventListener("storage", onOther);
+    addEventListener("pageshow", onOther);
     addEventListener("online", onOnline);
     watcher.observe(document.documentElement, {
         childList: true,
@@ -1104,7 +1143,8 @@ export function initComparer() {
         document.removeEventListener("change", onChange);
         document.removeEventListener("scroll", onMove, true);
         removeEventListener("resize", onMove);
-        removeEventListener("storage", onStorage);
+        removeEventListener("storage", onOther);
+        removeEventListener("pageshow", onOther);
         removeEventListener("online", onOnline);
         refresh = () => { };
         states.clear();
