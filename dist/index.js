@@ -114,7 +114,10 @@ let running = 0;
 let refresh = () => { };
 let halt = () => { };
 const keyOf = (group) => (group ? `compare-${group}` : "compare");
-const storeOf = (group) => (group ? `pg-comparer-${group}` : "pg-comparer");
+const storeOf = (group) => `pg-comparer:${group}`;
+/** Its name before 1.1.2, read once. Written no more: a tab still open on the
+ *  older code can't undo what is chosen here. */
+const oldStoreOf = (group) => (group ? `pg-comparer-${group}` : "pg-comparer");
 const rootsOf = (group) => [...document.querySelectorAll(`[${P}]`)].filter((r) => r.getAttribute(P) === group);
 /** A group's setting, from whichever of its elements has it. */
 function setting(group, name) {
@@ -157,11 +160,11 @@ function text(el, value) {
         el.textContent = value;
 }
 /* ---- What is kept ------------------------------------------------------ */
-function stored(group) {
+function stored(group, name = storeOf(group)) {
     if (setting(group, "remember") === "off")
         return null;
     try {
-        return localStorage.getItem(storeOf(group));
+        return localStorage.getItem(name);
     }
     catch {
         return null;
@@ -228,7 +231,7 @@ function stateOf(group) {
     if (state)
         return state;
     const raw = stored(group);
-    const kept = read(raw);
+    const kept = read(raw ?? stored(group, oldStoreOf(group)));
     const trays = parts(group, "tray");
     state = {
         ids: kept.ids,
