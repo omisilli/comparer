@@ -1,4 +1,4 @@
-export declare const VERSION = "1.1.0";
+export declare const VERSION = "1.1.1";
 type Detail = {
     group: string;
     ids: string[];

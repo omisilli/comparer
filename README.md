@@ -22,9 +22,9 @@ initComparer(); // the whole page, parts rendered later too
 Without a build step:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/comparer@1.1.0/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/comparer@1.1.1/index.css" />
 <script type="module">
-    import { initComparer } from "https://cdn.jsdelivr.net/npm/@plusguard/comparer@1.1.0/dist/index.js";
+    import { initComparer } from "https://cdn.jsdelivr.net/npm/@plusguard/comparer@1.1.1/dist/index.js";
     initComparer();
 </script>
 ```

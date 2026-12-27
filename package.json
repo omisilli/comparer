@@ -1,6 +1,6 @@
 {
     "name": "@plusguard/comparer",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Compare anything side by side: pick items from their cards, keep them in a tray, see only what differs, and share the comparison as a link. A column still on its way has its place, and says so if it can't come. For watches, sofas, rooms, plans. No dependencies, for any HTML or React.",
     "type": "module",
     "main": "./dist/index.js",
