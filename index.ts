@@ -102,7 +102,7 @@
  * pg-comparer:need — detail: { group, ids }; need's has fail(ids?) too.
  */
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 
 type Fields = Record<string, string>;
 type Detail = { group: string; ids: string[] };
