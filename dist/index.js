@@ -50,7 +50,8 @@
  * so the tray is there on the next page, in other tabs too. With it, each
  * item's fields — an <img>'s address, an <a>'s, any other's text — so that
  * the tray can show an item that isn't on the page. Read again each time
- * the item is seen.
+ * the item is seen. data-pg-comparer-src on an <img>: a smaller picture, kept
+ * for the tray instead of its own.
  *
  * Full — data-pg-comparer-max, 6 unless set, "none" without end: data-pg-comparer-full on the
  * group; a press on one more chooses nothing, data-pg-comparer-notice shows
@@ -64,6 +65,23 @@
  * A column missing — a large catalogue's — is asked for: pg-comparer:need,
  * its ids in detail.ids. Call preventDefault() and add the columns; the
  * table follows. Unanswered, the ids are left out.
+ *
+ * Till they come, a column of the site's own in their place:
+ *     <table data-pg-comparer-table>
+ *         <template data-pg-comparer-waiting>
+ *             <th>… <p data-pg-comparer-failed hidden>
+ *                 <button data-pg-comparer-retry>Try again</button></p></th>
+ *             <td>…</td>
+ *         </template>
+ * What is known of the item — its fields, from its card — is filled in. The
+ * table is aria-busy="true" meanwhile; the column's head has
+ * data-pg-comparer-column-state="waiting", and "failed" once the site has
+ * called detail.fail(): then data-pg-comparer-failed shows, and
+ * data-pg-comparer-retry asks again, as does the connection when it is back.
+ * The other columns go on. Unanswered, it waits, not left out: whoever starts
+ * to listen later calls initComparer() once more, and is asked. Its cells are aria-busy="true" too, till it has
+ * come or failed. A site that draws such a column itself — a server, React —
+ * writes data-pg-comparer-column-state="waiting" on its head.
  *
  * <button data-pg-comparer-prev>, <button data-pg-comparer-next>, in the bar
  * or beside the table's box: one column back, one on. Hidden when all are in
@@ -81,12 +99,16 @@
  * ?compare-<group>=.
  *
  * Events, on document: pg-comparer:change, pg-comparer:full,
- * pg-comparer:need — detail: { group, ids }.
+ * pg-comparer:need — detail: { group, ids }; need's has fail(ids?) too.
  */
 export const VERSION = "1.0.0";
 const P = "data-pg-comparer";
 const at = (name) => `[${P}-${name}]`;
 const NONE = /^[-–—]?$/;
+/** On a column's head that isn't here yet: "waiting" or "failed". */
+const STATE = `${P}-column-state`;
+/** On the cells we put in its place: their item. */
+const MADE = `${P}-made`;
 const states = new Map();
 let running = 0;
 let refresh = () => { };
@@ -180,6 +202,7 @@ function stateOf(group) {
         minimised: kept.ids.length ? kept.minimised : trays.some((t) => t.getAttribute(`${P}-tray`) === "minimised"),
         borrowed: false,
         asked: new Set(),
+        failed: new Set(),
     };
     if (setting(group, "address")) {
         const query = new URLSearchParams(location.search);
@@ -273,7 +296,11 @@ function fieldsOf(el) {
     for (const part of all) {
         const name = part.getAttribute(`${P}-field`) || "";
         if (part instanceof HTMLImageElement) {
-            if (part.getAttribute("src"))
+            // The smaller one, if it names one: its whole address, for the other pages.
+            const small = part.getAttribute(`${P}-src`);
+            if (small)
+                fields[name] = new URL(small, document.baseURI).href;
+            else if (part.getAttribute("src"))
                 fields[name] = part.src;
         }
         else if (part instanceof HTMLAnchorElement) {
@@ -368,6 +395,70 @@ function known(group) {
         }
     return [...all];
 }
+const itemOf = (column) => column.getAttribute(`${P}-column`) || "";
+/** A table's rows, but for those of the waiting column's own markup. */
+const rowsOf = (table) => [...table.querySelectorAll("tr")].filter((row) => !row.closest(at("waiting")));
+/** A row's cells that are the site's: a column has the same place in every row. */
+const cellsOf = (row) => [...row.cells].filter((cell) => !cell.hasAttribute(MADE));
+/**
+ * The columns still to come. One the site wrote itself is left to it: only
+ * once its item is here too does it go.
+ */
+function drawWaiting(table, state, waiting) {
+    const here = new Set(columnsOf(table).filter((c) => !c.hasAttribute(STATE)).map(itemOf));
+    for (const column of columnsOf(table)) {
+        if (!column.hasAttribute(STATE))
+            continue;
+        const id = itemOf(column);
+        const made = column.hasAttribute(MADE);
+        if (!here.has(id) && (!made || waiting.includes(id)))
+            continue;
+        const place = made ? -1 : cellsOf(column.parentElement).indexOf(column);
+        for (const row of rowsOf(table)) {
+            if (row.hasAttribute(`${P}-section`))
+                continue;
+            if (made)
+                [...row.cells].filter((cell) => cell.getAttribute(MADE) === id).forEach((cell) => cell.remove());
+            else
+                cellsOf(row)[place]?.remove();
+        }
+    }
+    const source = table.querySelector(at("waiting"));
+    const markup = source instanceof HTMLTemplateElement ? source.content : source;
+    const head = markup?.querySelector("th");
+    const value = markup?.querySelector("td");
+    const written = new Set(columnsOf(table).filter((c) => !c.hasAttribute(MADE)).map(itemOf));
+    if (head) {
+        const rows = rowsOf(table).filter((row) => !row.hasAttribute(`${P}-section`));
+        const first = rows.find((row) => row.parentElement?.tagName === "THEAD");
+        for (const id of waiting) {
+            if (written.has(id))
+                continue;
+            for (const row of rows) {
+                if ([...row.cells].some((cell) => cell.getAttribute(MADE) === id))
+                    continue;
+                const from = row === first ? head : value;
+                const cell = from ? document.importNode(from, true) : document.createElement("td");
+                cell.setAttribute(MADE, id);
+                if (row === first) {
+                    cell.setAttribute(`${P}-column`, id);
+                    cell.setAttribute(STATE, "waiting");
+                }
+                row.append(cell);
+            }
+        }
+    }
+    for (const column of columnsOf(table)) {
+        const id = itemOf(column);
+        if (!column.hasAttribute(STATE) || !waiting.includes(id))
+            continue;
+        const failed = state.failed.has(id);
+        attr(column, STATE, failed ? "failed" : "waiting");
+        fill(column, state.items.get(id) || {});
+        column.querySelectorAll(at("failed")).forEach((el) => (el.hidden = !failed));
+    }
+    attr(table, "aria-busy", waiting.some((id) => !state.failed.has(id)) ? "true" : null);
+}
 const drawn = new WeakMap();
 /**
  * The columns are about to change places. A browser keeps a snapped box on the
@@ -397,14 +488,25 @@ function drawTable(table, state) {
         stay(table.closest(at("scroll")));
     }
     const place = new Map();
+    // Those not here yet have no values to compare; while one is on its way,
+    // no row is given up as empty.
+    const absent = new Set();
     let shown = 0;
+    let coming = false;
     for (const column of columns) {
-        const index = state.ids.indexOf(column.getAttribute(`${P}-column`) || "");
-        place.set(column.cellIndex, index);
-        if (index >= 0)
-            shown++;
+        const index = state.ids.indexOf(itemOf(column));
+        const is = column.getAttribute(STATE);
+        if (!column.hasAttribute(MADE))
+            place.set(cellsOf(column.parentElement).indexOf(column), index);
+        if (index < 0)
+            continue;
+        shown++;
+        if (is !== null)
+            absent.add(index);
+        if (is === "waiting")
+            coming = true;
     }
-    const compare = shown > 1;
+    const compare = shown - absent.size > 1;
     let differing = 0;
     let section = null;
     let filled = false;
@@ -412,7 +514,7 @@ function drawTable(table, state) {
         if (section)
             section.hidden = !filled;
     };
-    for (const row of [...table.querySelectorAll("tr")]) {
+    for (const row of rowsOf(table)) {
         attr(row, "role", "row");
         if (row.hasAttribute(`${P}-section`)) {
             closeSection();
@@ -426,8 +528,10 @@ function drawTable(table, state) {
         // On a phone each value has the row's label over it, and takes it along
         // as it is swiped: the CSS writes it from here.
         const label = inHead || place.has(0) ? "" : (row.cells[0]?.textContent || "").replace(/\s+/g, " ").trim();
+        let nth = 0;
         for (const cell of [...row.cells]) {
-            const index = place.get(cell.cellIndex);
+            const made = cell.getAttribute(MADE);
+            const index = made !== null ? state.ids.indexOf(made) : place.get(nth++);
             if (index === undefined) {
                 attr(cell, "role", cell.tagName === "TH" ? "rowheader" : "cell");
                 continue;
@@ -439,13 +543,17 @@ function drawTable(table, state) {
             const order = index < 0 ? "" : String(index + 1);
             if (cell.style.order !== order)
                 cell.style.order = order;
-            if (index >= 0)
+            if (index < 0)
+                continue;
+            if (absent.has(index))
+                attr(cell, "aria-busy", state.failed.has(state.ids[index]) ? null : "true");
+            else
                 values.push(valueOf(cell));
         }
         if (row.parentElement?.tagName !== "TBODY")
             continue;
         const differs = compare && values.some((v) => v !== values[0]);
-        const nothing = values.length > 0 && values.every((v) => NONE.test(v));
+        const nothing = !coming && values.length > 0 && values.every((v) => NONE.test(v));
         if (differs)
             differing++;
         attr(row, `${P}-differs`, differs ? "" : null);
@@ -458,8 +566,9 @@ function drawTable(table, state) {
     attr(table, `${P}-ready`, "");
     return differing;
 }
-function fillSelect(select, options, chosen) {
-    // The site's own options, or ours: those we wrote carry the mark.
+function fillSelect(select, options, chosen, taken) {
+    // The site's own options, or ours: those we wrote carry the mark. Of its
+    // own, one to add can't be one that is chosen already.
     const own = [...select.options].some((o) => o.value && !o.hasAttribute(`${P}-option`));
     if (!own) {
         const now = [...select.options].filter((o) => o.hasAttribute(`${P}-option`));
@@ -472,6 +581,8 @@ function fillSelect(select, options, chosen) {
             }
         }
     }
+    if (own && taken)
+        [...select.options].forEach((o) => o.value && (o.disabled = taken.includes(o.value)));
     const value = chosen ?? "";
     if (select.value !== value)
         select.value = value;
@@ -686,21 +797,46 @@ function draw(group) {
         state.ids = state.ids.slice(0, max);
     const tables = parts(group, "table");
     for (const el of [...parts(group, "item"), ...tables.flatMap(columnsOf)]) {
+        if (el.hasAttribute(STATE))
+            continue;
         const id = el.getAttribute(`${P}-item`) ?? el.getAttribute(`${P}-column`) ?? "";
         const fields = fieldsOf(el);
         if (Object.keys(fields).length)
             state.items.set(id, { ...state.items.get(id), ...fields });
     }
-    if (tables.length && state.ids.length) {
-        const have = new Set(known(group).map(([id]) => id));
+    if (tables.length) {
+        const have = new Set(tables.flatMap(columnsOf).filter((c) => !c.hasAttribute(STATE)).map(itemOf));
         have.forEach((id) => state.asked.delete(id));
-        const missing = state.ids.filter((id) => !have.has(id) && !state.asked.has(id));
+        // Taken out, or here: chosen again, it is asked for again.
+        state.failed.forEach((id) => (have.has(id) || !state.ids.includes(id)) && state.failed.delete(id));
+        const missing = state.ids.filter((id) => !have.has(id) && !state.asked.has(id) && !state.failed.has(id));
         if (missing.length) {
-            if (send("need", { group, ids: missing }))
-                state.ids = state.ids.filter((id) => !missing.includes(id));
-            else
-                missing.forEach((id) => state.asked.add(id));
+            missing.forEach((id) => state.asked.add(id));
+            const fail = (ids = missing) => {
+                ids.forEach((id) => state.asked.delete(id) && state.failed.add(id));
+                queueMicrotask(() => refresh());
+            };
+            if (send("need", { group, ids: missing, fail })) {
+                // Nobody listens. With a place for them in the table, somebody will: they
+                // wait, and are asked for again. With none, they are left out.
+                missing.forEach((id) => state.asked.delete(id));
+                const place = new Set(tables.flatMap(columnsOf).map(itemOf));
+                const waits = tables.some((table) => table.querySelector(at("waiting")));
+                state.ids = state.ids.filter((id) => waits || place.has(id) || !missing.includes(id));
+            }
         }
+        const waiting = state.ids.filter((id) => !have.has(id));
+        // Known by nothing but its name in the site's own select: that, at least.
+        for (const id of waiting) {
+            if (state.items.has(id))
+                continue;
+            const option = [...parts(group, "add"), ...parts(group, "swap")]
+                .flatMap((select) => [...select.options])
+                .find((o) => o.value === id && !o.hasAttribute(`${P}-option`));
+            if (option)
+                state.items.set(id, { name: option.text.trim() });
+        }
+        tables.forEach((table) => drawWaiting(table, state, waiting));
     }
     keep(group, state);
     writeAddress(group, state);
@@ -759,7 +895,7 @@ function draw(group) {
     for (const select of parts(group, "swap"))
         fillSelect(select, options, idOf(select));
     for (const select of parts(group, "add")) {
-        fillSelect(select, options.filter(([id]) => !state.ids.includes(id)), null);
+        fillSelect(select, options.filter(([id]) => !state.ids.includes(id)), null, state.ids);
         select.disabled = count >= max;
     }
 }
@@ -787,8 +923,11 @@ export function initComparer() {
         if (!--running)
             halt();
     };
-    if (running++)
+    if (running++) {
+        // Somebody who came later, listening now: what is still to come is asked for.
+        refresh();
         return stop;
+    }
     let frame = 0;
     const watcher = new MutationObserver(() => later());
     const drawAll = () => {
@@ -823,7 +962,7 @@ export function initComparer() {
     // First in line, so a card that is a link isn't followed.
     const onClick = (event) => {
         const target = event.target;
-        const button = target?.closest?.(["toggle", "remove", "clear", "tray-toggle", "go", "differences", "prev", "next"].map(at).join());
+        const button = target?.closest?.(["toggle", "remove", "clear", "tray-toggle", "go", "differences", "prev", "next", "retry"].map(at).join());
         const group = button && groupOf(button);
         if (!button || group === null)
             return;
@@ -841,6 +980,16 @@ export function initComparer() {
             return;
         }
         event.preventDefault();
+        // The one whose column it is in; anywhere else, all of them.
+        if (is("retry")) {
+            const id = idOf(button);
+            if (id)
+                state.failed.delete(id);
+            else
+                state.failed.clear();
+            drawAll();
+            return;
+        }
         if (is("prev") || is("next")) {
             const box = besides(button);
             if (box && button.getAttribute("aria-disabled") !== "true")
@@ -927,17 +1076,23 @@ export function initComparer() {
             send("change", { group, ids: [...state.ids] });
         }
     };
+    // The connection is back: those that couldn't be had, again.
+    const onOnline = () => {
+        states.forEach((state) => state.failed.clear());
+        drawAll();
+    };
     document.addEventListener("click", onClick, true);
     document.addEventListener("change", onChange);
     document.addEventListener("scroll", onMove, { passive: true, capture: true });
     addEventListener("resize", onMove);
     addEventListener("storage", onStorage);
+    addEventListener("online", onOnline);
     watcher.observe(document.documentElement, {
         childList: true,
         subtree: true,
         characterData: true,
         attributes: true,
-        attributeFilter: [P, ...["item", "column", "field", "value", "max", "min", "address"].map((n) => `${P}-${n}`)],
+        attributeFilter: [P, ...["item", "column", "field", "value", "max", "min", "address", "src", "column-state"].map((n) => `${P}-${n}`)],
     });
     drawAll();
     halt = () => {
@@ -950,6 +1105,7 @@ export function initComparer() {
         document.removeEventListener("scroll", onMove, true);
         removeEventListener("resize", onMove);
         removeEventListener("storage", onStorage);
+        removeEventListener("online", onOnline);
         refresh = () => { };
         states.clear();
     };

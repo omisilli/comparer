@@ -271,16 +271,74 @@ link carries the choice, so the server can write only those:
 package asks:
 
 ```ts
-document.addEventListener("pg-comparer:need", (event) => {
+document.addEventListener("pg-comparer:need", async (event) => {
     event.preventDefault(); // we will bring them
-    addColumns(event.detail.ids); // into the table: the package sees them
+    const { ids, fail } = event.detail;
+    try {
+        addColumns(await getWatches(ids)); // into the table: the package sees them
+    } catch {
+        fail(); // all of them; fail(["ballade"]): this one
+    }
 });
 ```
 
-Unanswered, the items without a column are left out of the choice. Listen
-before `initComparer()`. If one can't be brought — it is no longer sold — take
-it out: `setCompared(ids)`. A select with options of your own lists what can
-be added.
+If one is no longer sold, take it out: `setCompared(ids)`. A select with
+options of your own lists what can be added; the ones chosen are `disabled`
+in it.
+
+Nobody listening, the items without a column are left out of the choice —
+unless the table has a waiting column (below): then they wait. One who comes
+to listen late, a React component for one, calls `initComparer()` once more
+and is asked.
+
+### A column on its way
+
+Until it is there, a grey column can stand in its place. Its markup is
+yours, in the table, one head and one value:
+
+```html
+<table data-pg-comparer-table>
+    <template data-pg-comparer-waiting>
+        <th scope="col">
+            <div class="grey-photo">
+                <p data-pg-comparer-failed hidden>
+                    It couldn't come. <button type="button" data-pg-comparer-retry>Try again</button>
+                </p>
+            </div>
+            <span data-pg-comparer-field="name"></span>
+            <span data-pg-comparer-field="price"></span>
+            <button type="button" data-pg-comparer-remove aria-label="Take it out">×</button>
+        </th>
+        <td><span class="grey-line"></span></td>
+    </template>
+    …
+```
+
+- **What is known is written in it**: the fields its card gave, or its name
+  in a select of yours. Give it the real head's parts and heights, and
+  nothing moves when that one comes.
+- **On its way:** its cells and the table have `aria-busy="true"`, its head
+  `data-pg-comparer-column-state="waiting"`. Grey only then:
+  `[aria-busy="true"] .grey-line { … }`.
+- **It couldn't come:** the state is `failed`, and the element with
+  `data-pg-comparer-failed` shows. "Try again" asks for that one; a retry
+  button outside the columns, for all. The connection back, it asks by
+  itself. The other columns go on, and are compared among themselves.
+- **From the server, before any script:** it knows from the link which are
+  chosen, so it can write their grey columns itself — each head with
+  `data-pg-comparer-column="id"` and
+  `data-pg-comparer-column-state="waiting"`, and on the table
+  `data-pg-comparer-ready` and `style="--pg-comparer-columns: 2"`.
+  The package takes them over, and out.
+
+### Pictures
+
+- A card's picture is large; the tray's and the names' on top are small.
+  `data-pg-comparer-src` on the card's `<img>` names a smaller file for
+  them:
+  `<img data-pg-comparer-field="image" data-pg-comparer-src="conquest-160.jpg" src="conquest.jpg" alt="…" />`
+- Every item in the table? `loading="lazy"` on the heads' pictures: only the
+  chosen ones are fetched.
 
 ## Links: send a comparison
 
@@ -357,6 +415,9 @@ The label stays while the values go under it: give it a background, from
 | `data-pg-comparer-differences`, `-difference-count` | Only the differences (a checkbox or a button); their number |
 | `data-pg-comparer-swap`, `-add` | The selects |
 | `data-pg-comparer-empty` | Shown when nothing is chosen |
+| `data-pg-comparer-waiting` | In the table: the markup of [a column on its way](#a-column-on-its-way) |
+| `data-pg-comparer-failed`, `-retry` | In that column: shown when it couldn't come; asks again |
+| `data-pg-comparer-src` | On an `<img>` that is a field: the smaller file to remember |
 
 | Written by the package | |
 | --- | --- |
@@ -369,6 +430,8 @@ The label stays while the values go under it: give it a background, from
 | `data-pg-comparer-ready` | On the table |
 | `data-pg-comparer-chosen="id"`, `data-pg-comparer-spare` | On a slot |
 | `data-pg-comparer-option` | On an option it wrote |
+| `data-pg-comparer-column-state` | On a column's head: `waiting`, `failed`; absent once it is here. The server may write `waiting` |
+| `data-pg-comparer-made="id"` | On a waiting column's cells it added |
 
 ## From code
 
@@ -386,7 +449,7 @@ Events, on `document`, with `detail: { group, ids }`:
 | --- | --- |
 | `pg-comparer:change` | The choice changed; all of it, in order |
 | `pg-comparer:full` | One more was pressed |
-| `pg-comparer:need` | Items without a column: [a large catalogue](#a-large-catalogue) |
+| `pg-comparer:need` | Items without a column: [a large catalogue](#a-large-catalogue). `detail.fail(ids?)` too: they can't be had. Its type: `ComparerNeed` |
 
 `initComparer()` returns a function that stops it.
 
@@ -409,6 +472,13 @@ with an empty value: `data-pg-comparer-toggle=""`.
 
 - **The slots' markup** is a hidden element in place of the `<template>`,
   which React doesn't fill: `<li data-pg-comparer-slot="" hidden>…</li>`.
+- **The waiting column's**: a hidden body of the table,
+  `<tbody data-pg-comparer-waiting="" hidden><tr><th>…</th><td>…</td></tr></tbody>`.
+  The columns are React's: bring one by adding it to the state, and never
+  touch the cells the package added.
+- **Listening in a component:** add the listener in an effect and call
+  `initComparer()` in it too, its return value in the cleanup. Whichever
+  came first, you are asked for what is still to come.
 - **`next/link`** goes to its own `href`, without the items the package adds
   to it. The choice is kept in the browser, so the table is right all the
   same; if the server is to write it, use an `<a>`.
@@ -430,9 +500,33 @@ Two pages, as in a shop: the list and the table.
   pages from [watches.json](examples/watches.json).
 - [examples/react](examples/react/Example.tsx) — the same, in React.
 
-Six watches from [Konyalı Saat](https://www.konyalisaat.com.tr): their
+The table's page has a switch for the other watches: all in the page, from a
+server, or not to be had.
+
+Nine watches from [Konyalı Saat](https://www.konyalisaat.com.tr): their
 sizes, movements and prices are from its product pages, December 2026. Where
 a page doesn't say, the table has a dash.
+
+## In practice, with our other packages
+
+The same two pages as we would build them on a site:
+[`examples/in-practice/static`](examples/in-practice/static/index.html)
+(written by its own [`pages.mjs`](examples/in-practice/static/pages.mjs)),
+[`examples/in-practice/react`](examples/in-practice/react/Example.tsx), and
+the look they share, [`example.css`](examples/in-practice/example.css).
+
+| Package          | Does there                                                              |
+| ---------------- | ----------------------------------------------------------------------- |
+| skeleton         | A shine over each picture's box; the columns of the watches still to come |
+| image            | A picture's box is grey until its file is there, and stays so if it fails |
+| loading-progress | The line at the top: a page opened, a watch added                       |
+| scrollbar, Lenis | The page's scroll and its bar; can be left out                          |
+
+The list's words are never grey: they are in the page's HTML, as a search
+engine reads them. The table has only the watches chosen: the link says
+which, so their columns are there from the first paint, grey, and the real
+ones come into the same places. The box at the top left is the demo's: how
+long the made-up server takes.
 
 ## Licence
 

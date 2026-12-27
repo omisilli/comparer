@@ -26,10 +26,15 @@
 }
 
 /* Every column is in the page; until the script has said which are chosen,
-   the table is kept back. Without scripts, all of it shows. */
+   the table is kept back, its heads not laid out: a picture with
+   loading="lazy" is then only fetched for those chosen. Without scripts, all
+   of it shows. */
 @media (scripting: enabled) {
     [data-pg-comparer-table]:not([data-pg-comparer-ready]) {
         visibility: hidden;
+    }
+    [data-pg-comparer-table]:not([data-pg-comparer-ready]) [data-pg-comparer-column] {
+        display: none;
     }
 }
 

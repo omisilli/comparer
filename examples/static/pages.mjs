@@ -19,7 +19,13 @@ const ICON = {
     plus: icon('<path d="M12 5v14M5 12h14"/>'),
 };
 
-const page = (title, body) => `<!doctype html>
+// A picture: AVIF, a JPEG beside it, in two widths; `sizes` is how wide it is
+// shown. data-pg-comparer-src: the small one, for the tray and the names on top.
+const photo = (s, sizes, lazy) => `<picture><source type="image/avif" srcset="../images/${s.id}-240.avif 240w, ../images/${s.id}.avif 480w" sizes="${sizes}" /><img data-pg-comparer-field="image" data-pg-comparer-src="../images/${s.id}-160.jpg" src="../images/${s.id}.jpg" srcset="../images/${s.id}-240.jpg 240w, ../images/${s.id}.jpg 480w" sizes="${sizes}" alt="${s.alt}" width="480" height="480"${lazy ? ' loading="lazy"' : ""} /></picture>`;
+const IN_CARD = "(min-width: 80rem) 25rem, (min-width: 48rem) 33vw, 50vw";
+const IN_HEAD = "(min-width: 48rem) 14rem, 50vw";
+
+const page = (title, body, script = "") => `<!doctype html>
 <!-- Written by pages.mjs from ../watches.json: change those, not this. -->
 <html lang="en">
     <head>
@@ -43,8 +49,8 @@ const page = (title, body) => `<!doctype html>
     </head>
 ${body}
         <script type="module">
-            import { initComparer } from "${CDN}/dist/index.js";
-            initComparer();
+            import { ${script && "getCompared, setCompared, "}initComparer } from "${CDN}/dist/index.js";
+${script}            initComparer();
         </script>
     </body>
 </html>
@@ -95,10 +101,10 @@ const scheme = `<div class="scheme" role="group" aria-label="Colour scheme">
 
 /* ---------- The shop ---------- */
 
-const card = (s) => `
+const card = (s, i) => `
                 <li class="card" id="${s.id}" data-pg-comparer-item="${s.id}">
                     <div class="card-photo">
-                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/${s.id}.jpg" alt="${s.alt}" /></div>
+                        <div class="pg-imageGroup">${photo(s, IN_CARD, i > 5)}</div>
                         <button type="button" class="pick" data-pg-comparer-toggle aria-label="Compare ${s.name}">${ICON.compare}${ICON.check}</button>
                     </div>
                     <p class="brand">${s.brand}</p>
@@ -200,9 +206,9 @@ const arrows = `<button type="button" class="arrow arrow-prev" data-pg-comparer-
                         <button type="button" class="arrow arrow-next" data-pg-comparer-next aria-label="The next watch" hidden>${ICON.next}</button>`;
 const head = (s) => `
                                 <th scope="col" data-pg-comparer-column="${s.id}">
-                                    <label class="select"><span class="visually-hidden">Another watch instead of ${s.name}</span><select data-pg-comparer-swap></select></label>
+                                    <label class="select"><span class="visually-hidden">Another watch instead of ${s.name}</span><select data-pg-comparer-swap>${options}</select></label>
                                     <div class="head-photo">
-                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/${s.id}.jpg" alt="${s.alt}" /></div>
+                                        <div class="pg-imageGroup">${photo(s, IN_HEAD, true)}</div>
                                         <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out ${s.name}">${ICON.close}</button>
                                     </div>
                                     <span class="brand">${s.brand}</span>
@@ -219,8 +225,68 @@ const section = ({ title, rows }) => `
                                 )
                                 .join("")}`;
 
-const comparison = page(
-    "Watches, side by side — comparer",
+// The column of a watch that isn't in the page yet: the package puts it in its
+// place, with what it knows of the watch.
+const options = watches.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
+const waiting = `<template data-pg-comparer-waiting>
+                            <th scope="col">
+                                <label class="select"><span class="visually-hidden">Another watch instead</span><select data-pg-comparer-swap>${options}</select></label>
+                                <div class="head-photo">
+                                    <div class="pg-imageGroup soon-photo">
+                                        <p class="couldnt" role="status" data-pg-comparer-failed hidden>It couldn't come. <button type="button" data-pg-comparer-retry>Try again</button></p>
+                                    </div>
+                                    <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take it out">${ICON.close}</button>
+                                </div>
+                                <span class="brand soon" style="--w: 45%"></span>
+                                <span class="head-name soon" data-pg-comparer-field="name"></span>
+                                <span class="code soon" style="--w: 50%" data-pg-comparer-field="code"></span>
+                                <span class="price soon" style="--w: 40%" data-pg-comparer-field="price"></span>
+                                <button type="button" class="button" disabled>Add to cart</button>
+                            </th>
+                            <td><span class="soon"></span></td>
+                        </template>`;
+
+// Where the columns of the other watches are: all in the page, or — a shop with
+// thousands of them — only those chosen, the others asked for.
+const from = `<div class="setting" role="group" aria-label="The other watches">
+                        <span>The other watches:</span>
+                        <button type="button" data-from="page" aria-pressed="true">In the page</button>
+                        <button type="button" data-from="server" aria-pressed="false">From a server</button>
+                        <button type="button" data-from="none" aria-pressed="false">Can't be had</button>
+                    </div>`;
+const fromScript = `
+            // The example's own: a server. The columns not chosen are taken out of the
+            // page; asked for, they are back a second later — or can't be had. On a
+            // site: fetch them, and write the cells.
+            const rows = [...document.querySelector("[data-pg-comparer-table]").rows].filter((row) => !row.matches("[data-pg-comparer-section]"));
+            const columns = new Map();
+            rows[0].querySelectorAll("[data-pg-comparer-column]").forEach((head) => {
+                columns.set(head.dataset.pgComparerColumn, rows.map((row) => row.cells[head.cellIndex]));
+            });
+            const put = (id) => columns.get(id).forEach((cell, i) => cell.isConnected || rows[i].append(cell));
+            let from = "page";
+            document.querySelectorAll("[data-from]").forEach((button) =>
+                button.addEventListener("click", () => {
+                    from = button.dataset.from;
+                    document.querySelectorAll("[data-from]").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+                    if (from === "page") columns.forEach((cells, id) => put(id));
+                    else columns.forEach((cells, id) => getCompared().includes(id) || cells.forEach((cell) => cell.remove()));
+                }),
+            );
+            document.addEventListener("pg-comparer:need", (event) => {
+                event.preventDefault();
+                const { ids, fail } = event.detail;
+                setTimeout(() => {
+                    if (from === "none") return fail();
+                    ids.filter((id) => columns.has(id)).forEach(put);
+                    // One we don't have, or no longer: out of the choice.
+                    if (!ids.every((id) => columns.has(id))) setCompared(getCompared().filter((id) => columns.has(id)));
+                }, from === "page" ? 0 : 1000);
+            });
+
+`;
+
+const comparison = page(    "Watches, side by side — comparer",
     `    <body data-pg-comparer data-pg-comparer-max="6" data-pg-comparer-address="write">
         <main class="comparison">
             <header class="comparison-head">
@@ -229,6 +295,7 @@ const comparison = page(
                     <h1>Watches, side by side</h1>
                     <p>The address follows what you choose: copy it, send it, it opens the same.</p>
                     ${setting}
+                    ${from}
                 </div>
                 ${scheme}
             </header>
@@ -236,7 +303,7 @@ const comparison = page(
             <div class="tools">
                 <label class="check"><input type="checkbox" data-pg-comparer-differences />Only the differences</label>
                 <p class="differences"><b data-pg-comparer-difference-count>0</b> differences</p>
-                <label class="select select-add"><span class="visually-hidden">Add a watch</span><select data-pg-comparer-add><option value="">Add a watch</option></select></label>
+                <label class="select select-add"><span class="visually-hidden">Add a watch</span><select data-pg-comparer-add><option value="">Add a watch</option>${options}</select></label>
                 <button type="button" class="quiet" data-pg-comparer-clear>Clear the list</button>
             </div>
 
@@ -260,6 +327,7 @@ const comparison = page(
                 <div data-pg-comparer-scroll>
                     <table data-pg-comparer-table>
                         <caption class="visually-hidden">The chosen watches, side by side</caption>
+                        ${waiting}
                         <thead>
                             <tr>
                                 <td><span class="features">Features</span></td>${watches.map(head).join("")}
@@ -278,6 +346,7 @@ const comparison = page(
             </div>
         </main>
 `,
+    fromScript,
 );
 
 writeFileSync(new URL("./index.html", here), shop);

@@ -1,7 +1,7 @@
 "use client";
 
-import { type ReactNode, useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
-import { getCompared, initComparer } from "@plusguard/comparer";
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { type ComparerNeed, getCompared, initComparer, setCompared } from "@plusguard/comparer";
 import "@plusguard/comparer/index.css";
 import "../static/example.css";
 import data from "../watches.json";
@@ -31,8 +31,30 @@ type Section = { title: string; rows: string[] };
 const WATCHES: Watch[] = data.watches as unknown as Watch[];
 const SECTIONS: Section[] = data.sections;
 
-// Where the pictures are, and the two pages.
-const photo = (s: Watch) => new URL(`../images/${s.id}.jpg`, import.meta.url).href;
+// Where the pictures are — in Next, public/images — and the two pages.
+const IMAGES = "/images";
+/* A picture: AVIF, a JPEG beside it, in two widths; `sizes` is how wide it is shown.
+   data-pg-comparer-src: the small one, for the tray and the names on top. */
+function Photo({ watch: s, sizes, lazy }: { watch: Watch; sizes: string; lazy?: boolean }) {
+    return (
+        <picture>
+            <source type="image/avif" srcSet={`${IMAGES}/${s.id}-240.avif 240w, ${IMAGES}/${s.id}.avif 480w`} sizes={sizes} />
+            <img
+                data-pg-comparer-field="image"
+                data-pg-comparer-src={`${IMAGES}/${s.id}-160.jpg`}
+                src={`${IMAGES}/${s.id}.jpg`}
+                srcSet={`${IMAGES}/${s.id}-240.jpg 240w, ${IMAGES}/${s.id}.jpg 480w`}
+                sizes={sizes}
+                alt={s.alt}
+                width={480}
+                height={480}
+                loading={lazy ? "lazy" : undefined}
+            />
+        </picture>
+    );
+}
+const IN_CARD = "(min-width: 80rem) 25rem, (min-width: 48rem) 33vw, 50vw";
+const IN_HEAD = "(min-width: 48rem) 14rem, 50vw";
 const SHOP = "?";
 const COMPARE = "?view=compare";
 
@@ -86,12 +108,12 @@ const PlusIcon = () => (
 
 /* ---------- The shop ---------- */
 
-function Card({ watch }: { watch: Watch }) {
+function Card({ watch, lazy }: { watch: Watch; lazy?: boolean }) {
     return (
         <li className="card" id={watch.id} data-pg-comparer-item={watch.id}>
             <div className="card-photo">
                 <div className="pg-imageGroup">
-                    <img data-pg-comparer-field="image" src={photo(watch)} alt={watch.alt} />
+                    <Photo watch={watch} sizes={IN_CARD} lazy={lazy} />
                 </div>
                 <button type="button" className="pick" data-pg-comparer-toggle="" aria-label={`Compare ${watch.name}`}>
                     <CompareIcon />
@@ -186,8 +208,8 @@ function Shop() {
             <main className="shop">
                 <MaxSetting max={max} setMax={setMax} />
                 <ul className="cards">
-                    {WATCHES.map((s) => (
-                        <Card key={s.id} watch={s} />
+                    {WATCHES.map((s, i) => (
+                        <Card key={s.id} watch={s} lazy={i > 5} />
                     ))}
                 </ul>
             </main>
@@ -212,8 +234,90 @@ function Arrows() {
     );
 }
 
+/* Every watch, for the selects: those whose column isn't in the page too. */
+const Options = () => WATCHES.map((s) => (
+    <option key={s.id} value={s.id}>
+        {s.name}
+    </option>
+));
+
+/* The column of a watch that isn't in the page yet: the package puts it in its place, with
+   what it knows of the watch. A hidden body of the table, not a <template>: React doesn't
+   fill one. */
+const wide = (w: string) => ({ "--w": w }) as CSSProperties;
+function WaitingColumn() {
+    return (
+        <tbody data-pg-comparer-waiting="" hidden>
+            <tr>
+                <th scope="col">
+                    <label className="select">
+                        <span className="visually-hidden">Another watch instead</span>
+                        <select data-pg-comparer-swap="">
+                            <Options />
+                        </select>
+                    </label>
+                    <div className="head-photo">
+                        <div className="pg-imageGroup soon-photo">
+                            <p className="couldnt" role="status" data-pg-comparer-failed="" hidden>
+                                It couldn&apos;t come.{" "}
+                                <button type="button" data-pg-comparer-retry="">
+                                    Try again
+                                </button>
+                            </p>
+                        </div>
+                        <button type="button" className="slot-out" data-pg-comparer-remove="" aria-label="Take it out">
+                            <CloseIcon />
+                        </button>
+                    </div>
+                    <span className="brand soon" style={wide("45%")} />
+                    <span className="head-name soon" data-pg-comparer-field="name" />
+                    <span className="code soon" style={wide("50%")} data-pg-comparer-field="code" />
+                    <span className="price soon" style={wide("40%")} data-pg-comparer-field="price" />
+                    <button type="button" className="button" disabled>
+                        Add to cart
+                    </button>
+                </th>
+                <td>
+                    <span className="soon" />
+                </td>
+            </tr>
+        </tbody>
+    );
+}
+
+/* The example's own: a server. "page": every watch has its column; else only those chosen,
+   and one asked for is there a second later — or can't be had. On a site: fetch it. */
+type From = "page" | "server" | "none";
+function useColumns(from: From) {
+    const [here, setHere] = useState<string[]>([]);
+    useEffect(() => {
+        const have = (id: string) => WATCHES.some((s) => s.id === id);
+        const onNeed = (event: Event) => {
+            event.preventDefault();
+            const { ids, fail } = (event as CustomEvent<ComparerNeed>).detail;
+            setTimeout(() => {
+                if (from === "none") return fail();
+                setHere((now) => [...now, ...ids.filter(have)]);
+                // One we don't have, or no longer: out of the choice.
+                if (!ids.every(have)) setCompared(getCompared().filter(have));
+            }, from === "page" ? 0 : 1000);
+        };
+        document.addEventListener("pg-comparer:need", onNeed);
+        // Listening now: started once more, it asks for what it still waits for —
+        // whichever came first, this page or ComparerInit.
+        const stop = initComparer();
+        return () => {
+            document.removeEventListener("pg-comparer:need", onNeed);
+            stop();
+        };
+    }, [from]);
+    return { columns: from === "page" ? WATCHES : WATCHES.filter((s) => here.includes(s.id)), setHere };
+}
+
 function Comparison() {
     const [max, setMax] = useMax();
+    const [from, setFrom] = useState<From>("page");
+    const { columns, setHere } = useColumns(from);
     return (
         <main className="comparison" data-pg-comparer="" data-pg-comparer-max={max} data-pg-comparer-address="write">
             <header className="comparison-head">
@@ -224,6 +328,28 @@ function Comparison() {
                     <h1>Watches, side by side</h1>
                     <p>The address follows what you choose: copy it, send it, it opens the same.</p>
                     <MaxSetting max={max} setMax={setMax} />
+                    <div className="setting" role="group" aria-label="The other watches">
+                        <span>The other watches:</span>
+                        {(
+                            [
+                                ["page", "In the page"],
+                                ["server", "From a server"],
+                                ["none", "Can't be had"],
+                            ] as const
+                        ).map(([value, name]) => (
+                            <button
+                                key={value}
+                                type="button"
+                                aria-pressed={value === from}
+                                onClick={() => {
+                                    if (from === "page") setHere(getCompared());
+                                    setFrom(value);
+                                }}
+                            >
+                                {name}
+                            </button>
+                        ))}
+                    </div>
                 </div>
                 <SchemeSwitch />
             </header>
@@ -240,6 +366,7 @@ function Comparison() {
                     <span className="visually-hidden">Add a watch</span>
                     <select data-pg-comparer-add="">
                         <option value="">Add a watch</option>
+                        <Options />
                     </select>
                 </label>
                 <button type="button" className="quiet" data-pg-comparer-clear="">
@@ -276,20 +403,23 @@ function Comparison() {
                 <div data-pg-comparer-scroll="">
                     <table data-pg-comparer-table="">
                         <caption className="visually-hidden">The chosen watches, side by side</caption>
+                        <WaitingColumn />
                         <thead>
                             <tr>
                                 <td>
                                     <span className="features">Features</span>
                                 </td>
-                                {WATCHES.map((s) => (
+                                {columns.map((s) => (
                                     <th key={s.id} scope="col" data-pg-comparer-column={s.id}>
                                         <label className="select">
                                             <span className="visually-hidden">Another watch instead of {s.name}</span>
-                                            <select data-pg-comparer-swap="" />
+                                            <select data-pg-comparer-swap="">
+                                                <Options />
+                                            </select>
                                         </label>
                                         <div className="head-photo">
                                             <div className="pg-imageGroup">
-                                                <img data-pg-comparer-field="image" src={photo(s)} alt={s.alt} />
+                                                <Photo watch={s} sizes={IN_HEAD} lazy />
                                             </div>
                                             <button type="button" className="slot-out" data-pg-comparer-remove="" aria-label={`Take out ${s.name}`}>
                                                 <CloseIcon />
@@ -320,7 +450,7 @@ function Comparison() {
                                 ...rows.map((row) => (
                                     <tr key={row}>
                                         <th scope="row">{row}</th>
-                                        {WATCHES.map((s) => (
+                                        {columns.map((s) => (
                                             <td key={s.id}>{s.values[row]}</td>
                                         ))}
                                     </tr>
@@ -345,8 +475,7 @@ function Comparison() {
 /* ---------- The example's own: how many at most ---------- */
 
 /* data-pg-comparer-max: a site writes one; here three buttons set it, the
-   same on both pages. The pages are only drawn in the browser (see Example):
-   what is kept can be read at once. */
+   same on both pages. */
 const useMax = () => useKept("pg-comparer-example-max", "6");
 function MaxSetting({ max, setMax }: { max: string; setMax: (value: string) => void }) {
     return (
@@ -417,15 +546,18 @@ function SchemeSwitch() {
     );
 }
 
-/* Two pages in one here, by the address; in a site, two routes. */
-export default function Example() {
-    const [view, setView] = useState("");
-    useEffect(() => setView(new URLSearchParams(location.search).get("view") || "shop"), []);
+/* Two pages in one here, by the address; in a site, two routes. In Next, read on the
+   server, so that the watches are in the HTML:
+
+     // app/watches/page.tsx
+     export default async function Page({ searchParams }) {
+         return <Example view={(await searchParams).view} />;
+     } */
+export default function Example({ view = "shop" }: { view?: string }) {
     return (
         <>
             <ComparerInit />
-            {view === "shop" && <Shop />}
-            {view === "compare" && <Comparison />}
+            {view === "compare" ? <Comparison /> : <Shop />}
         </>
     );
 }

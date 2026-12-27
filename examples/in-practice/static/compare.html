@@ -1,0 +1,376 @@
+<!doctype html>
+<!-- Written by pages.mjs from ../../watches.json: change those, not this.
+
+     comparer, in practice: the same pages as examples/static, the way we would
+     build them on a site — with our other packages doing their part:
+
+     skeleton           a shine over each picture's box until its file is there; the
+                          columns of the watches still to come
+     image              each picture's box is grey until its file is there, and
+                          stays so if it fails
+     loading-progress   the line along the top: until the pictures, or the
+                          columns, are there; from page to page; while a watch
+                          is added
+     scrollbar, Lenis   Plus Scroll: the page's scroll and its bar — what we
+                          recommend; the page works the same without them
+
+     The shop's words are in its HTML, never grey: that is what a search engine
+     reads. The table has only the watches chosen: the link says which.
+
+     On the skeleton every site of ours has: .pg-body > .pg-bodyUp + .pg-bodyDown. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Watches, side by side — comparer, in practice</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/comparer@1.1.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/image@2.1.2/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/skeleton@2.0.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/index.css" />
+        <link rel="stylesheet" href="../example.css" />
+        <!-- Demo only, with demo.js below. -->
+        <link rel="stylesheet" href="../demo.css" />
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body data-pg-comparer data-pg-comparer-max="6" data-pg-comparer-address="write">
+        <!-- Demo only: the box at the top left — how long the made-up server
+             takes. On a site, leave out demo.js and demo.css. -->
+        <script src="demo.js"></script>
+
+        <!-- Written "loading": it runs from the first paint, and fills once the
+             page has loaded and nothing on it is aria-busy any more. -->
+        <div data-pg-loading-progress data-pg-loading-progress-state="loading"></div>
+
+        <!-- Our own bar along the edge. -->
+        <div data-pg-scrollbar>
+            <div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div>
+        </div>
+        <!-- The example's switch: without it, the browser's own shows. Kept in this
+             browser, not in the address: that is the comparison's. -->
+        <script>
+            if (localStorage.getItem("pg-comparer-in-practice-bar") === "off") document.currentScript.previousElementSibling.remove();
+        </script>
+
+        <!-- .pg-body, the skeleton: the page in .pg-bodyUp, the footer in
+             .pg-bodyDown. What is fixed over the page stands outside it. -->
+        <div class="pg-body">
+        <main class="pg-bodyUp">
+        <div class="comparison">
+            <header class="comparison-head">
+                <div>
+                    <p class="links"><a href="./index.html">← All watches</a></p>
+                    <h1>Watches, side by side</h1>
+                    <p>The address follows what you choose: copy it, send it, it opens the same.</p>
+                    <div class="setting" role="group" aria-label="How many at most">
+                <span>How many at most:</span>
+                <button type="button" data-max="3">3</button>
+                <button type="button" data-max="6">6</button>
+                <button type="button" data-max="none">No limit</button>
+            </div>
+            <script>
+                // The example's own: how many at most, the same on both pages.
+                (() => {
+                    const buttons = document.querySelectorAll("[data-max]");
+                    const setMax = (max) => {
+                        document.body.dataset.pgComparerMax = max;
+                        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.max === max)));
+                    };
+                    buttons.forEach((b) => b.addEventListener("click", () => {
+                        setMax(b.dataset.max);
+                        try {
+                            localStorage.setItem("pg-comparer-example-max", b.dataset.max);
+                        } catch {}
+                    }));
+                    let kept = null;
+                    try {
+                        kept = localStorage.getItem("pg-comparer-example-max");
+                    } catch {}
+                    setMax(kept || "6");
+                })();
+            </script>
+                    <div class="setting" role="group" aria-label="Smooth scroll">
+                <span>Smooth scroll:</span>
+                <button type="button" data-kept="lenis" data-value="">With Lenis</button>
+                <button type="button" data-kept="lenis" data-value="off">Without Lenis</button>
+            </div>
+            <div class="setting" role="group" aria-label="Scrollbar">
+                <span>Scrollbar:</span>
+                <button type="button" data-kept="bar" data-value="">Our scrollbar</button>
+                <button type="button" data-kept="bar" data-value="off">The browser's</button>
+            </div>
+                    <div class="setting" role="group" aria-label="The server">
+                        <span>The server:</span>
+                        <button type="button" data-server="now" aria-pressed="true">Answers</button>
+                        <button type="button" data-server="none" aria-pressed="false">Not at all</button>
+                    </div>
+                </div>
+                <div class="scheme" role="group" aria-label="Colour scheme">
+                <button type="button" data-scheme-choice="system">System</button>
+                <button type="button" data-scheme-choice="light">Light</button>
+                <button type="button" data-scheme-choice="dark">Dark</button>
+            </div>
+            <script>
+                // The colour-scheme switch: one choice for every example, kept in this
+                // browser — an example open in another tab follows it.
+                (() => {
+                    const key = "pg-example-scheme";
+                    const root = document.documentElement;
+                    const system = matchMedia("(prefers-color-scheme: dark)");
+                    const buttons = document.querySelectorAll("[data-scheme-choice]");
+                    let choice = "system";
+                    try {
+                        choice = localStorage.getItem(key) || "system";
+                    } catch {}
+                    const apply = () => {
+                        const dark = choice === "dark" || (choice === "system" && system.matches);
+                        root.dataset.scheme = dark ? "dark" : "light";
+                        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                    };
+                    buttons.forEach((b) =>
+                        b.addEventListener("click", () => {
+                            choice = b.dataset.schemeChoice;
+                            try {
+                                localStorage.setItem(key, choice);
+                            } catch {}
+                            apply();
+                        }),
+                    );
+                    system.addEventListener("change", apply);
+                    addEventListener("storage", (e) => {
+                        if (e.key !== key) return;
+                        choice = e.newValue || "system";
+                        apply();
+                    });
+                    apply();
+                })();
+            </script>
+            </header>
+
+            <div class="tools">
+                <label class="check"><input type="checkbox" data-pg-comparer-differences />Only the differences</label>
+                <p class="differences"><b data-pg-comparer-difference-count>0</b> differences</p>
+                <label class="select select-add"><span class="visually-hidden">Add a watch</span><select data-pg-comparer-add><option value="">Add a watch</option><option value="conquest">Conquest</option><option value="la-grande-classique">La Grande Classique</option><option value="mini-dolcevita">Mini DolceVita</option><option value="primaluna">PrimaLuna</option><option value="le-locle">Le Locle</option><option value="ballade">Ballade</option><option value="la-grande-classique-blue">La Grande Classique Blue</option><option value="primaluna-white">PrimaLuna White</option><option value="le-locle-silver">Le Locle Silver</option></select></label>
+                <button type="button" class="quiet" data-pg-comparer-clear>Clear the list</button>
+            </div>
+
+            <div class="table">
+                <!-- The names on top, once the table's own have scrolled away. -->
+                <div data-pg-comparer-bar>
+                    <div class="on-top">
+                        <span class="features">Features</span>
+                        <ul data-pg-comparer-slots>
+                            <template data-pg-comparer-slot>
+                                <li class="top-item">
+                                    <div class="pg-imageGroup" data-pg-image-frame data-pg-skeleton><img data-pg-image data-pg-comparer-field="image" alt="" /></div>
+                                    <span class="top-name"><b class="soon" data-pg-skeleton="text" data-pg-comparer-field="name"></b><span class="code soon" data-pg-skeleton="text" data-pg-comparer-field="code"></span><span class="top-price soon" data-pg-skeleton="text" data-pg-comparer-field="price"></span></span>
+                                    <button type="button" class="top-cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h13l1 12.5h-15z M8.75 10.5V7a3.25 3.25 0 0 1 6.5 0v3.5" /></svg><span class="visually-hidden">Add <span data-pg-comparer-field="name"></span> to cart</span></button>
+                                </li>
+                            </template>
+                        </ul>
+                        <button type="button" class="arrow arrow-prev" data-pg-comparer-prev aria-label="The watch before" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+                        <button type="button" class="arrow arrow-next" data-pg-comparer-next aria-label="The next watch" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+                    </div>
+                </div>
+                <div data-pg-comparer-scroll>
+                    <table data-pg-comparer-table>
+                        <caption class="visually-hidden">The chosen watches, side by side</caption>
+                        <template data-pg-comparer-waiting>
+                            <th scope="col">
+                                <label class="select"><span class="visually-hidden">Another watch instead</span><select data-pg-comparer-swap><option value="conquest">Conquest</option><option value="la-grande-classique">La Grande Classique</option><option value="mini-dolcevita">Mini DolceVita</option><option value="primaluna">PrimaLuna</option><option value="le-locle">Le Locle</option><option value="ballade">Ballade</option><option value="la-grande-classique-blue">La Grande Classique Blue</option><option value="primaluna-white">PrimaLuna White</option><option value="le-locle-silver">Le Locle Silver</option></select></label>
+                                <div class="head-photo">
+                                    <div class="pg-imageGroup soon-photo" data-pg-skeleton>
+                                        <p class="couldnt" role="status" data-pg-comparer-failed hidden>It couldn't come. <button type="button" data-pg-comparer-retry>Try again</button></p>
+                                    </div>
+                                    <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take it out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                                </div>
+                                <span class="brand soon" data-pg-skeleton="text" style="--w: 45%"></span>
+                                <span class="head-name soon" data-pg-skeleton="text" data-pg-comparer-field="name"></span>
+                                <span class="code soon" data-pg-skeleton="text" style="--w: 50%" data-pg-comparer-field="code"></span>
+                                <span class="price soon" data-pg-skeleton="text" style="--w: 40%" data-pg-comparer-field="price"></span>
+                                <button type="button" class="button" disabled>Add to cart</button>
+                            </th>
+                            <td><span class="soon" data-pg-skeleton="text"></span></td>
+                        </template>
+                        <thead>
+                            <tr>
+                                <td><span class="features">Features</span></td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="section" data-pg-comparer-section><th scope="rowgroup">Case</th></tr>
+                            <tr><th scope="row">Shape</th></tr>
+                            <tr><th scope="row">Size</th></tr>
+                            <tr><th scope="row">Material</th></tr>
+                            <tr><th scope="row">Colour</th></tr>
+                            <tr><th scope="row">Glass</th></tr>
+                            <tr><th scope="row">Water resistance</th></tr>
+                            <tr class="section" data-pg-comparer-section><th scope="rowgroup">Dial and strap</th></tr>
+                            <tr><th scope="row">Dial</th></tr>
+                            <tr><th scope="row">Strap</th></tr>
+                            <tr><th scope="row">Weight</th></tr>
+                            <tr class="section" data-pg-comparer-section><th scope="rowgroup">Movement</th></tr>
+                            <tr><th scope="row">Type</th></tr>
+                            <tr><th scope="row">Calibre</th></tr>
+                            <tr><th scope="row">Date</th></tr>
+                            <tr class="section" data-pg-comparer-section><th scope="rowgroup">General</th></tr>
+                            <tr><th scope="row">Gender</th></tr>
+                            <tr><th scope="row">Guarantee</th></tr>
+                            <tr><th scope="row">Extra guarantee</th></tr>
+                            <tr><th scope="row">Made in</th></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <button type="button" class="arrow arrow-prev" data-pg-comparer-prev aria-label="The watch before" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+                <button type="button" class="arrow arrow-next" data-pg-comparer-next aria-label="The next watch" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+                <!-- On a site its server writes these: the link says which watches, so their
+                     columns are in the page from the first paint, grey. -->
+                <script>
+                    (() => {
+                        const table = document.currentScript.parentElement.querySelector("[data-pg-comparer-table]");
+                        const grey = table.querySelector("[data-pg-comparer-waiting]").content;
+                        const all = ["conquest","la-grande-classique","mini-dolcevita","primaluna","le-locle","ballade","la-grande-classique-blue","primaluna-white","le-locle-silver"];
+                        const ids = (new URLSearchParams(location.search).get("compare") || "")
+                            .split(",")
+                            .filter((id, i, list) => all.includes(id) && list.indexOf(id) === i)
+                            .slice(0, parseInt(document.body.dataset.pgComparerMax) || undefined);
+                        if (!ids.length) return;
+                        ids.forEach((id, i) =>
+                            [...table.rows].forEach((row, r) => {
+                                if (row.matches("[data-pg-comparer-section]")) return;
+                                const cell = grey.querySelector(r ? "td" : "th").cloneNode(true);
+                                cell.style.order = i + 1;
+                                cell.setAttribute("aria-busy", "true");
+                                if (r) cell.setAttribute("data-pg-comparer-label", row.cells[0].textContent);
+                                else {
+                                    cell.setAttribute("data-pg-comparer-column", id);
+                                    cell.setAttribute("data-pg-comparer-column-state", "waiting");
+                                    const select = cell.querySelector("select");
+                                    select.value = id;
+                                    cell.querySelector(".head-name").textContent = select.selectedOptions[0].text;
+                                }
+                                row.append(cell);
+                            }),
+                        );
+                        table.style.setProperty("--pg-comparer-columns", ids.length);
+                        table.setAttribute("aria-busy", "true");
+                        table.setAttribute("data-pg-comparer-ready", "");
+                    })();
+                </script>
+            </div>
+
+            <div class="empty" data-pg-comparer-empty hidden>
+                <p>Nothing to compare yet.</p>
+                <a class="button" href="./index.html">Choose from all watches</a>
+            </div>
+        </div>
+        </main>
+            <div class="pg-bodyDown">
+                <footer class="foot">@plusguard/comparer</footer>
+            </div>
+        </div>
+
+        <!-- A watch's column, as the page's script writes it. -->
+        <template id="column">
+                <th scope="col" data-pg-comparer-column="{id}">
+                    <label class="select"><span class="visually-hidden">Another watch instead of {name}</span><select data-pg-comparer-swap><option value="conquest">Conquest</option><option value="la-grande-classique">La Grande Classique</option><option value="mini-dolcevita">Mini DolceVita</option><option value="primaluna">PrimaLuna</option><option value="le-locle">Le Locle</option><option value="ballade">Ballade</option><option value="la-grande-classique-blue">La Grande Classique Blue</option><option value="primaluna-white">PrimaLuna White</option><option value="le-locle-silver">Le Locle Silver</option></select></label>
+                    <div class="head-photo">
+                        <div class="pg-imageGroup" data-pg-image-frame data-pg-skeleton><picture><source type="image/avif" srcset="../../images/{id}-240.avif 240w, ../../images/{id}.avif 480w" sizes="(min-width: 48rem) 14rem, 50vw" /><img data-pg-image data-pg-comparer-field="image" data-pg-comparer-src="../../images/{id}-160.jpg" src="../../images/{id}.jpg" srcset="../../images/{id}-240.jpg 240w, ../../images/{id}.jpg 480w" sizes="(min-width: 48rem) 14rem, 50vw" alt="{alt}" width="480" height="480" loading="lazy" /></picture></div>
+                        <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out {name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                    </div>
+                    <span class="brand">{brand}</span>
+                    <a class="head-name" data-pg-comparer-field="link" href="./index.html#{id}"><span data-pg-comparer-field="name">{name}</span></a>
+                    <span class="code" data-pg-comparer-field="code">{code}</span>
+                    <span class="price" data-pg-comparer-field="price">{price}</span>
+                    <button type="button" class="button">Add to cart</button>
+                </th>
+        </template>
+
+        <script type="module">
+            import { getCompared, setCompared, initComparer } from "https://cdn.jsdelivr.net/npm/@plusguard/comparer@1.1.0/dist/index.js";
+            import { initImage } from "https://cdn.jsdelivr.net/npm/@plusguard/image@2.1.2/dist/index.js";
+            import { initLoadingProgress, startLoading } from "https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/dist/index.js";
+            import { initScrollbar } from "https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/dist/index.js";
+
+            /* ---------- What comes from the server ---------- */
+
+            // The columns asked for: written into the table; the grey ones go. The
+            // server is watches.json; demo only: it takes as long as the box at the top
+            // left says, or doesn't answer at all.
+            let server = "now";
+            document.querySelectorAll("[data-server]").forEach((b) =>
+                b.addEventListener("click", () => {
+                    server = b.dataset.server;
+                    document.querySelectorAll("[data-server]").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+                }),
+            );
+            const get = async (ids) => {
+                await new Promise((done) => setTimeout(done, window.pgDemo.ms));
+                if (server === "none") throw new TypeError("No connection");
+                const answer = await fetch("../../watches.json");
+                if (!answer.ok) throw new Error(answer.status);
+                return (await answer.json()).watches.filter((watch) => ids.includes(watch.id));
+            };
+
+            const rows = [...document.querySelector("[data-pg-comparer-table]").rows].filter((row) => !row.matches("[data-pg-comparer-section]"));
+            const markup = document.getElementById("column").innerHTML;
+            const write = (watch) =>
+                rows.forEach((row, i) => {
+                    if (i) return row.insertCell().append(watch.values[row.cells[0].textContent] ?? "—");
+                    row.insertAdjacentHTML("beforeend", markup.replace(/{(\w+)}/g, (_, name) => watch[name].replace(/[&<"]/g, (c) => `&#${c.charCodeAt()};`)));
+                });
+
+            document.addEventListener("pg-comparer:need", async (event) => {
+                event.preventDefault();
+                const { ids, fail } = event.detail;
+                // The line runs, but for one that is here within 200ms.
+                const done = startLoading({ delay: 200 });
+                try {
+                    const watches = await get(ids);
+                    watches.forEach(write);
+                    // One we don't have, or no longer: out of the choice.
+                    const gone = ids.filter((id) => !watches.some((watch) => watch.id === id));
+                    if (gone.length) setCompared(getCompared().filter((id) => !gone.includes(id)));
+                } catch {
+                    fail();
+                }
+                done();
+            });
+
+            /* ---------- The packages, side by side — none knows the others ---------- */
+
+            initLoadingProgress();
+            initImage();
+            initComparer();
+            initScrollbar();
+
+            // Plus Scroll — Lenis with our own bar. A glide stops on a press on the bar.
+            if (localStorage.getItem("pg-comparer-in-practice-lenis") !== "off") {
+                import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs").then(({ default: Lenis }) => {
+                    const lenis = new Lenis({ autoRaf: true });
+                    document.querySelector('[data-pg-scrollbar=""]')?.addEventListener("pointerdown", () => lenis.scrollTo(lenis.scroll, { immediate: true }));
+                });
+            }
+            document.querySelectorAll("[data-kept]").forEach((b) => {
+                const name = "pg-comparer-in-practice-" + b.dataset.kept;
+                b.setAttribute("aria-pressed", String(b.dataset.value === (localStorage.getItem(name) || "")));
+                b.addEventListener("click", () => {
+                    localStorage.setItem(name, b.dataset.value);
+                    location.reload();
+                });
+            });
+        </script>
+    </body>
+</html>

@@ -54,6 +54,12 @@
                     setMax(kept || "6");
                 })();
             </script>
+                    <div class="setting" role="group" aria-label="The other watches">
+                        <span>The other watches:</span>
+                        <button type="button" data-from="page" aria-pressed="true">In the page</button>
+                        <button type="button" data-from="server" aria-pressed="false">From a server</button>
+                        <button type="button" data-from="none" aria-pressed="false">Can't be had</button>
+                    </div>
                 </div>
                 <div class="scheme" role="group" aria-label="Colour scheme">
                 <button type="button" data-scheme-choice="system">System</button>
@@ -100,7 +106,7 @@
             <div class="tools">
                 <label class="check"><input type="checkbox" data-pg-comparer-differences />Only the differences</label>
                 <p class="differences"><b data-pg-comparer-difference-count>0</b> differences</p>
-                <label class="select select-add"><span class="visually-hidden">Add a watch</span><select data-pg-comparer-add><option value="">Add a watch</option></select></label>
+                <label class="select select-add"><span class="visually-hidden">Add a watch</span><select data-pg-comparer-add><option value="">Add a watch</option><option value="conquest">Conquest</option><option value="la-grande-classique">La Grande Classique</option><option value="mini-dolcevita">Mini DolceVita</option><option value="primaluna">PrimaLuna</option><option value="le-locle">Le Locle</option><option value="ballade">Ballade</option><option value="la-grande-classique-blue">La Grande Classique Blue</option><option value="primaluna-white">PrimaLuna White</option><option value="le-locle-silver">Le Locle Silver</option></select></label>
                 <button type="button" class="quiet" data-pg-comparer-clear>Clear the list</button>
             </div>
 
@@ -125,13 +131,30 @@
                 <div data-pg-comparer-scroll>
                     <table data-pg-comparer-table>
                         <caption class="visually-hidden">The chosen watches, side by side</caption>
+                        <template data-pg-comparer-waiting>
+                            <th scope="col">
+                                <label class="select"><span class="visually-hidden">Another watch instead</span><select data-pg-comparer-swap><option value="conquest">Conquest</option><option value="la-grande-classique">La Grande Classique</option><option value="mini-dolcevita">Mini DolceVita</option><option value="primaluna">PrimaLuna</option><option value="le-locle">Le Locle</option><option value="ballade">Ballade</option><option value="la-grande-classique-blue">La Grande Classique Blue</option><option value="primaluna-white">PrimaLuna White</option><option value="le-locle-silver">Le Locle Silver</option></select></label>
+                                <div class="head-photo">
+                                    <div class="pg-imageGroup soon-photo">
+                                        <p class="couldnt" role="status" data-pg-comparer-failed hidden>It couldn't come. <button type="button" data-pg-comparer-retry>Try again</button></p>
+                                    </div>
+                                    <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take it out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                                </div>
+                                <span class="brand soon" style="--w: 45%"></span>
+                                <span class="head-name soon" data-pg-comparer-field="name"></span>
+                                <span class="code soon" style="--w: 50%" data-pg-comparer-field="code"></span>
+                                <span class="price soon" style="--w: 40%" data-pg-comparer-field="price"></span>
+                                <button type="button" class="button" disabled>Add to cart</button>
+                            </th>
+                            <td><span class="soon"></span></td>
+                        </template>
                         <thead>
                             <tr>
                                 <td><span class="features">Features</span></td>
                                 <th scope="col" data-pg-comparer-column="conquest">
-                                    <label class="select"><span class="visually-hidden">Another watch instead of Conquest</span><select data-pg-comparer-swap></select></label>
+                                    <label class="select"><span class="visually-hidden">Another watch instead of Conquest</span><select data-pg-comparer-swap><option value="conquest">Conquest</option><option value="la-grande-classique">La Grande Classique</option><option value="mini-dolcevita">Mini DolceVita</option><option value="primaluna">PrimaLuna</option><option value="le-locle">Le Locle</option><option value="ballade">Ballade</option><option value="la-grande-classique-blue">La Grande Classique Blue</option><option value="primaluna-white">PrimaLuna White</option><option value="le-locle-silver">Le Locle Silver</option></select></label>
                                     <div class="head-photo">
-                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/conquest.jpg" alt="A round steel watch, two-tone, with a white dial" /></div>
+                                        <div class="pg-imageGroup"><picture><source type="image/avif" srcset="../images/conquest-240.avif 240w, ../images/conquest.avif 480w" sizes="(min-width: 48rem) 14rem, 50vw" /><img data-pg-comparer-field="image" data-pg-comparer-src="../images/conquest-160.jpg" src="../images/conquest.jpg" srcset="../images/conquest-240.jpg 240w, ../images/conquest.jpg 480w" sizes="(min-width: 48rem) 14rem, 50vw" alt="A round steel watch, two-tone, with a white dial" width="480" height="480" loading="lazy" /></picture></div>
                                         <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out Conquest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
                                     </div>
                                     <span class="brand">Longines</span>
@@ -141,9 +164,9 @@
                                     <button type="button" class="button">Add to cart</button>
                                 </th>
                                 <th scope="col" data-pg-comparer-column="la-grande-classique">
-                                    <label class="select"><span class="visually-hidden">Another watch instead of La Grande Classique</span><select data-pg-comparer-swap></select></label>
+                                    <label class="select"><span class="visually-hidden">Another watch instead of La Grande Classique</span><select data-pg-comparer-swap><option value="conquest">Conquest</option><option value="la-grande-classique">La Grande Classique</option><option value="mini-dolcevita">Mini DolceVita</option><option value="primaluna">PrimaLuna</option><option value="le-locle">Le Locle</option><option value="ballade">Ballade</option><option value="la-grande-classique-blue">La Grande Classique Blue</option><option value="primaluna-white">PrimaLuna White</option><option value="le-locle-silver">Le Locle Silver</option></select></label>
                                     <div class="head-photo">
-                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/la-grande-classique.jpg" alt="A thin round watch with a mother-of-pearl dial and a two-tone bracelet" /></div>
+                                        <div class="pg-imageGroup"><picture><source type="image/avif" srcset="../images/la-grande-classique-240.avif 240w, ../images/la-grande-classique.avif 480w" sizes="(min-width: 48rem) 14rem, 50vw" /><img data-pg-comparer-field="image" data-pg-comparer-src="../images/la-grande-classique-160.jpg" src="../images/la-grande-classique.jpg" srcset="../images/la-grande-classique-240.jpg 240w, ../images/la-grande-classique.jpg 480w" sizes="(min-width: 48rem) 14rem, 50vw" alt="A thin round watch with a mother-of-pearl dial and a two-tone bracelet" width="480" height="480" loading="lazy" /></picture></div>
                                         <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out La Grande Classique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
                                     </div>
                                     <span class="brand">Longines</span>
@@ -153,9 +176,9 @@
                                     <button type="button" class="button">Add to cart</button>
                                 </th>
                                 <th scope="col" data-pg-comparer-column="mini-dolcevita">
-                                    <label class="select"><span class="visually-hidden">Another watch instead of Mini DolceVita</span><select data-pg-comparer-swap></select></label>
+                                    <label class="select"><span class="visually-hidden">Another watch instead of Mini DolceVita</span><select data-pg-comparer-swap><option value="conquest">Conquest</option><option value="la-grande-classique">La Grande Classique</option><option value="mini-dolcevita">Mini DolceVita</option><option value="primaluna">PrimaLuna</option><option value="le-locle">Le Locle</option><option value="ballade">Ballade</option><option value="la-grande-classique-blue">La Grande Classique Blue</option><option value="primaluna-white">PrimaLuna White</option><option value="le-locle-silver">Le Locle Silver</option></select></label>
                                     <div class="head-photo">
-                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/mini-dolcevita.jpg" alt="A small rectangular watch on a red leather strap wound twice" /></div>
+                                        <div class="pg-imageGroup"><picture><source type="image/avif" srcset="../images/mini-dolcevita-240.avif 240w, ../images/mini-dolcevita.avif 480w" sizes="(min-width: 48rem) 14rem, 50vw" /><img data-pg-comparer-field="image" data-pg-comparer-src="../images/mini-dolcevita-160.jpg" src="../images/mini-dolcevita.jpg" srcset="../images/mini-dolcevita-240.jpg 240w, ../images/mini-dolcevita.jpg 480w" sizes="(min-width: 48rem) 14rem, 50vw" alt="A small rectangular watch on a red leather strap wound twice" width="480" height="480" loading="lazy" /></picture></div>
                                         <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out Mini DolceVita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
                                     </div>
                                     <span class="brand">Longines</span>
@@ -165,9 +188,9 @@
                                     <button type="button" class="button">Add to cart</button>
                                 </th>
                                 <th scope="col" data-pg-comparer-column="primaluna">
-                                    <label class="select"><span class="visually-hidden">Another watch instead of PrimaLuna</span><select data-pg-comparer-swap></select></label>
+                                    <label class="select"><span class="visually-hidden">Another watch instead of PrimaLuna</span><select data-pg-comparer-swap><option value="conquest">Conquest</option><option value="la-grande-classique">La Grande Classique</option><option value="mini-dolcevita">Mini DolceVita</option><option value="primaluna">PrimaLuna</option><option value="le-locle">Le Locle</option><option value="ballade">Ballade</option><option value="la-grande-classique-blue">La Grande Classique Blue</option><option value="primaluna-white">PrimaLuna White</option><option value="le-locle-silver">Le Locle Silver</option></select></label>
                                     <div class="head-photo">
-                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/primaluna.jpg" alt="A round steel watch with a green dial and the phases of the moon" /></div>
+                                        <div class="pg-imageGroup"><picture><source type="image/avif" srcset="../images/primaluna-240.avif 240w, ../images/primaluna.avif 480w" sizes="(min-width: 48rem) 14rem, 50vw" /><img data-pg-comparer-field="image" data-pg-comparer-src="../images/primaluna-160.jpg" src="../images/primaluna.jpg" srcset="../images/primaluna-240.jpg 240w, ../images/primaluna.jpg 480w" sizes="(min-width: 48rem) 14rem, 50vw" alt="A round steel watch with a green dial and the phases of the moon" width="480" height="480" loading="lazy" /></picture></div>
                                         <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out PrimaLuna"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
                                     </div>
                                     <span class="brand">Longines</span>
@@ -177,9 +200,9 @@
                                     <button type="button" class="button">Add to cart</button>
                                 </th>
                                 <th scope="col" data-pg-comparer-column="le-locle">
-                                    <label class="select"><span class="visually-hidden">Another watch instead of Le Locle</span><select data-pg-comparer-swap></select></label>
+                                    <label class="select"><span class="visually-hidden">Another watch instead of Le Locle</span><select data-pg-comparer-swap><option value="conquest">Conquest</option><option value="la-grande-classique">La Grande Classique</option><option value="mini-dolcevita">Mini DolceVita</option><option value="primaluna">PrimaLuna</option><option value="le-locle">Le Locle</option><option value="ballade">Ballade</option><option value="la-grande-classique-blue">La Grande Classique Blue</option><option value="primaluna-white">PrimaLuna White</option><option value="le-locle-silver">Le Locle Silver</option></select></label>
                                     <div class="head-photo">
-                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/le-locle.jpg" alt="A round two-tone watch with a patterned green dial" /></div>
+                                        <div class="pg-imageGroup"><picture><source type="image/avif" srcset="../images/le-locle-240.avif 240w, ../images/le-locle.avif 480w" sizes="(min-width: 48rem) 14rem, 50vw" /><img data-pg-comparer-field="image" data-pg-comparer-src="../images/le-locle-160.jpg" src="../images/le-locle.jpg" srcset="../images/le-locle-240.jpg 240w, ../images/le-locle.jpg 480w" sizes="(min-width: 48rem) 14rem, 50vw" alt="A round two-tone watch with a patterned green dial" width="480" height="480" loading="lazy" /></picture></div>
                                         <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out Le Locle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
                                     </div>
                                     <span class="brand">Tissot</span>
@@ -189,9 +212,9 @@
                                     <button type="button" class="button">Add to cart</button>
                                 </th>
                                 <th scope="col" data-pg-comparer-column="ballade">
-                                    <label class="select"><span class="visually-hidden">Another watch instead of Ballade</span><select data-pg-comparer-swap></select></label>
+                                    <label class="select"><span class="visually-hidden">Another watch instead of Ballade</span><select data-pg-comparer-swap><option value="conquest">Conquest</option><option value="la-grande-classique">La Grande Classique</option><option value="mini-dolcevita">Mini DolceVita</option><option value="primaluna">PrimaLuna</option><option value="le-locle">Le Locle</option><option value="ballade">Ballade</option><option value="la-grande-classique-blue">La Grande Classique Blue</option><option value="primaluna-white">PrimaLuna White</option><option value="le-locle-silver">Le Locle Silver</option></select></label>
                                     <div class="head-photo">
-                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/ballade.jpg" alt="A round steel watch with a fluted bezel and an ice blue dial" /></div>
+                                        <div class="pg-imageGroup"><picture><source type="image/avif" srcset="../images/ballade-240.avif 240w, ../images/ballade.avif 480w" sizes="(min-width: 48rem) 14rem, 50vw" /><img data-pg-comparer-field="image" data-pg-comparer-src="../images/ballade-160.jpg" src="../images/ballade.jpg" srcset="../images/ballade-240.jpg 240w, ../images/ballade.jpg 480w" sizes="(min-width: 48rem) 14rem, 50vw" alt="A round steel watch with a fluted bezel and an ice blue dial" width="480" height="480" loading="lazy" /></picture></div>
                                         <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out Ballade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
                                     </div>
                                     <span class="brand">Tissot</span>
@@ -201,9 +224,9 @@
                                     <button type="button" class="button">Add to cart</button>
                                 </th>
                                 <th scope="col" data-pg-comparer-column="la-grande-classique-blue">
-                                    <label class="select"><span class="visually-hidden">Another watch instead of La Grande Classique Blue</span><select data-pg-comparer-swap></select></label>
+                                    <label class="select"><span class="visually-hidden">Another watch instead of La Grande Classique Blue</span><select data-pg-comparer-swap><option value="conquest">Conquest</option><option value="la-grande-classique">La Grande Classique</option><option value="mini-dolcevita">Mini DolceVita</option><option value="primaluna">PrimaLuna</option><option value="le-locle">Le Locle</option><option value="ballade">Ballade</option><option value="la-grande-classique-blue">La Grande Classique Blue</option><option value="primaluna-white">PrimaLuna White</option><option value="le-locle-silver">Le Locle Silver</option></select></label>
                                     <div class="head-photo">
-                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/la-grande-classique-blue.jpg" alt="A thin round steel watch with a blue dial" /></div>
+                                        <div class="pg-imageGroup"><picture><source type="image/avif" srcset="../images/la-grande-classique-blue-240.avif 240w, ../images/la-grande-classique-blue.avif 480w" sizes="(min-width: 48rem) 14rem, 50vw" /><img data-pg-comparer-field="image" data-pg-comparer-src="../images/la-grande-classique-blue-160.jpg" src="../images/la-grande-classique-blue.jpg" srcset="../images/la-grande-classique-blue-240.jpg 240w, ../images/la-grande-classique-blue.jpg 480w" sizes="(min-width: 48rem) 14rem, 50vw" alt="A thin round steel watch with a blue dial" width="480" height="480" loading="lazy" /></picture></div>
                                         <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out La Grande Classique Blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
                                     </div>
                                     <span class="brand">Longines</span>
@@ -213,9 +236,9 @@
                                     <button type="button" class="button">Add to cart</button>
                                 </th>
                                 <th scope="col" data-pg-comparer-column="primaluna-white">
-                                    <label class="select"><span class="visually-hidden">Another watch instead of PrimaLuna White</span><select data-pg-comparer-swap></select></label>
+                                    <label class="select"><span class="visually-hidden">Another watch instead of PrimaLuna White</span><select data-pg-comparer-swap><option value="conquest">Conquest</option><option value="la-grande-classique">La Grande Classique</option><option value="mini-dolcevita">Mini DolceVita</option><option value="primaluna">PrimaLuna</option><option value="le-locle">Le Locle</option><option value="ballade">Ballade</option><option value="la-grande-classique-blue">La Grande Classique Blue</option><option value="primaluna-white">PrimaLuna White</option><option value="le-locle-silver">Le Locle Silver</option></select></label>
                                     <div class="head-photo">
-                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/primaluna-white.jpg" alt="A round steel watch with a mother-of-pearl dial and the phases of the moon" /></div>
+                                        <div class="pg-imageGroup"><picture><source type="image/avif" srcset="../images/primaluna-white-240.avif 240w, ../images/primaluna-white.avif 480w" sizes="(min-width: 48rem) 14rem, 50vw" /><img data-pg-comparer-field="image" data-pg-comparer-src="../images/primaluna-white-160.jpg" src="../images/primaluna-white.jpg" srcset="../images/primaluna-white-240.jpg 240w, ../images/primaluna-white.jpg 480w" sizes="(min-width: 48rem) 14rem, 50vw" alt="A round steel watch with a mother-of-pearl dial and the phases of the moon" width="480" height="480" loading="lazy" /></picture></div>
                                         <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out PrimaLuna White"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
                                     </div>
                                     <span class="brand">Longines</span>
@@ -225,9 +248,9 @@
                                     <button type="button" class="button">Add to cart</button>
                                 </th>
                                 <th scope="col" data-pg-comparer-column="le-locle-silver">
-                                    <label class="select"><span class="visually-hidden">Another watch instead of Le Locle Silver</span><select data-pg-comparer-swap></select></label>
+                                    <label class="select"><span class="visually-hidden">Another watch instead of Le Locle Silver</span><select data-pg-comparer-swap><option value="conquest">Conquest</option><option value="la-grande-classique">La Grande Classique</option><option value="mini-dolcevita">Mini DolceVita</option><option value="primaluna">PrimaLuna</option><option value="le-locle">Le Locle</option><option value="ballade">Ballade</option><option value="la-grande-classique-blue">La Grande Classique Blue</option><option value="primaluna-white">PrimaLuna White</option><option value="le-locle-silver">Le Locle Silver</option></select></label>
                                     <div class="head-photo">
-                                        <div class="pg-imageGroup"><img data-pg-comparer-field="image" src="../images/le-locle-silver.jpg" alt="A round watch, steel and rose, with a patterned silver dial" /></div>
+                                        <div class="pg-imageGroup"><picture><source type="image/avif" srcset="../images/le-locle-silver-240.avif 240w, ../images/le-locle-silver.avif 480w" sizes="(min-width: 48rem) 14rem, 50vw" /><img data-pg-comparer-field="image" data-pg-comparer-src="../images/le-locle-silver-160.jpg" src="../images/le-locle-silver.jpg" srcset="../images/le-locle-silver-240.jpg 240w, ../images/le-locle-silver.jpg 480w" sizes="(min-width: 48rem) 14rem, 50vw" alt="A round watch, steel and rose, with a patterned silver dial" width="480" height="480" loading="lazy" /></picture></div>
                                         <button type="button" class="slot-out" data-pg-comparer-remove aria-label="Take out Le Locle Silver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
                                     </div>
                                     <span class="brand">Tissot</span>
@@ -273,7 +296,37 @@
         </main>
 
         <script type="module">
-            import { initComparer } from "https://cdn.jsdelivr.net/npm/@plusguard/comparer@1.0.0/dist/index.js";
+            import { getCompared, setCompared, initComparer } from "https://cdn.jsdelivr.net/npm/@plusguard/comparer@1.0.0/dist/index.js";
+
+            // The example's own: a server. The columns not chosen are taken out of the
+            // page; asked for, they are back a second later — or can't be had. On a
+            // site: fetch them, and write the cells.
+            const rows = [...document.querySelector("[data-pg-comparer-table]").rows].filter((row) => !row.matches("[data-pg-comparer-section]"));
+            const columns = new Map();
+            rows[0].querySelectorAll("[data-pg-comparer-column]").forEach((head) => {
+                columns.set(head.dataset.pgComparerColumn, rows.map((row) => row.cells[head.cellIndex]));
+            });
+            const put = (id) => columns.get(id).forEach((cell, i) => cell.isConnected || rows[i].append(cell));
+            let from = "page";
+            document.querySelectorAll("[data-from]").forEach((button) =>
+                button.addEventListener("click", () => {
+                    from = button.dataset.from;
+                    document.querySelectorAll("[data-from]").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+                    if (from === "page") columns.forEach((cells, id) => put(id));
+                    else columns.forEach((cells, id) => getCompared().includes(id) || cells.forEach((cell) => cell.remove()));
+                }),
+            );
+            document.addEventListener("pg-comparer:need", (event) => {
+                event.preventDefault();
+                const { ids, fail } = event.detail;
+                setTimeout(() => {
+                    if (from === "none") return fail();
+                    ids.filter((id) => columns.has(id)).forEach(put);
+                    // One we don't have, or no longer: out of the choice.
+                    if (!ids.every((id) => columns.has(id))) setCompared(getCompared().filter((id) => columns.has(id)));
+                }, from === "page" ? 0 : 1000);
+            });
+
             initComparer();
         </script>
     </body>

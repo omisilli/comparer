@@ -18,6 +18,7 @@
     --differs-label: #e5e9f0;
     --shadow: 0 10px 32px rgba(20, 40, 40, 0.16);
     --edge: rgba(20, 33, 61, 0.28);
+    --grey: rgb(127 127 127 / 0.2);
     color-scheme: light;
 }
 :root[data-scheme="dark"] {
@@ -108,6 +109,9 @@ svg {
     aspect-ratio: 1;
     background: #ffffff;
 }
+.pg-imageGroup picture {
+    display: contents;
+}
 .pg-imageGroup img {
     width: 100%;
     height: 100%;
@@ -168,6 +172,7 @@ h1 {
 }
 .setting {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.25rem;
     margin-bottom: 1.25rem;
@@ -199,6 +204,10 @@ h1 {
     background: var(--brand);
 }
 .button[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: default;
+}
+.button:disabled {
     opacity: 0.45;
     cursor: default;
 }
@@ -507,7 +516,8 @@ h1 {
     padding: 0 2rem 0 0.75rem;
     border: 1px solid var(--line);
     border-radius: 0;
-    font-size: 0.8125rem;
+    /* 1rem on a phone: smaller, and an iPhone zooms the page in on a press. */
+    font-size: 1rem;
     font-weight: 400;
     text-overflow: ellipsis;
     appearance: none;
@@ -532,6 +542,42 @@ h1 {
 }
 .select-add {
     flex: 1 1 9rem;
+}
+
+/* ---------- A column on its way ---------- */
+/* What is known of the watch is written in it; the rest is grey till it is
+   here: a line as high as its text, the bar in the middle of it. */
+.soon {
+    display: block;
+    box-sizing: content-box;
+    min-height: 1lh;
+}
+[aria-busy="true"] .soon:empty {
+    background: linear-gradient(var(--grey), var(--grey)) 0 50% / var(--w, 60%) 0.6lh no-repeat content-box;
+}
+[aria-busy="true"] .soon-photo {
+    background: var(--grey);
+}
+/* It couldn't be had: said where its picture would be. */
+.couldnt {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    font-size: 0.875rem;
+    text-align: center;
+    color: #2f2f2f;
+}
+.couldnt[hidden] {
+    display: none;
+}
+.couldnt button {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid currentColor;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    background: none;
 }
 
 .table {
@@ -880,6 +926,9 @@ thead .select {
     .select-add {
         flex: 0 0 12rem;
     }
+    .select select {
+        font-size: 0.8125rem;
+    }
     /* The label in a column of its own, over what is swiped under it. */
     [data-pg-comparer-table] tbody th {
         background: inherit;
@@ -943,7 +992,7 @@ thead .select {
     .quiet:hover {
         color: var(--brand);
     }
-    .button:not([aria-disabled="true"]):hover,
+    .button:not([aria-disabled="true"], :disabled):hover,
     .top-cart:hover,
     .tray-pill:hover {
         opacity: 0.88;
@@ -957,6 +1006,10 @@ thead .select {
     .pick[aria-pressed="true"]:hover,
     .arrow:hover {
         filter: brightness(1.4);
+    }
+    .couldnt button:hover {
+        color: #ffffff;
+        background: #2f2f2f;
     }
     .slot-out:hover,
     .select select:not(:disabled):hover {
