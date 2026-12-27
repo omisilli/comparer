@@ -2,7 +2,7 @@
 // ../watches.json — what a site's server would write. Run: node pages.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 
-const VERSION = "1.1.2";
+const VERSION = "1.1.3";
 const CDN = `https://cdn.jsdelivr.net/npm/@plusguard/comparer@${VERSION}`;
 
 const here = new URL("./", import.meta.url);
