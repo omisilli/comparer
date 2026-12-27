@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const NPM = "https://cdn.jsdelivr.net/npm";
-const CDN = `${NPM}/@plusguard/comparer@1.1.1`;
+const CDN = `${NPM}/@plusguard/comparer@1.1.2`;
 const IMAGE = `${NPM}/@plusguard/image@2.1.2`;
 const SKELETON = `${NPM}/@plusguard/skeleton@2.0.3`;
 const LINE = `${NPM}/@plusguard/loading-progress@1.3.2`;

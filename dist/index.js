@@ -101,7 +101,7 @@
  * Events, on document: pg-comparer:change, pg-comparer:full,
  * pg-comparer:need — detail: { group, ids }; need's has fail(ids?) too.
  */
-export const VERSION = "1.1.1";
+export const VERSION = "1.1.2";
 const P = "data-pg-comparer";
 const at = (name) => `[${P}-${name}]`;
 const NONE = /^[-–—]?$/;
